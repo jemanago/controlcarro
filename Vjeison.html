@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control del carro · Jeison</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--txt:#1f2933;--muted:#5f6b76;--blue:#2563eb;--blue-soft:#eaf1ff;--green:#15803d;--red:#b91c1c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  .wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+  header h1{font-size:1.5rem;margin:0 0 4px}
+  .aviso{display:inline-block;font-size:.82rem;color:var(--muted);background:#eef0f3;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:1.15rem;margin:0 0 12px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .dato{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fafbfc}
+  .dato .t{font-size:.88rem;color:var(--muted)}
+  .dato .v{font-size:1.55rem;font-weight:700;margin-top:4px}
+  .dato .s{font-size:.85rem;color:var(--muted);margin-top:2px}
+  .saldo-grande{font-size:2rem;font-weight:800}
+  .pend{color:var(--red)} .ok{color:var(--green)}
+  .solo-lectura{display:inline-block;font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;background:#fafbfc;white-space:normal}
+  .scroll{overflow-x:auto}
+  label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+  input{width:100%;padding:10px;border:1px solid #cfd5dc;border-radius:9px;font-size:1rem;background:#f3f8ff;color:var(--txt)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:800px){.g4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:440px){.g4{grid-template-columns:1fr}}
+  .fijo{background:#eef0f3;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:1.1rem;font-weight:700}
+  .fijo small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+  .total{background:var(--blue-soft)} .total .v{color:var(--blue)}
+  .calc{margin-top:14px}
+  .nota{font-size:.85rem;color:var(--muted);margin-top:10px}
+  .oculto{display:none}
+  .estado-sync{display:inline-block;font-size:.82rem;border-radius:999px;padding:3px 10px;margin-top:6px;border:1px solid var(--line);background:#eef0f3;color:var(--muted)}
+  .estado-sync.ok{background:#ecf8f0;color:var(--green);border-color:#bfe3cb}
+  .estado-sync.error{background:#fdeeee;color:var(--red);border-color:#f1c2c2}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:10px 16px;font-size:1rem;cursor:pointer;font-weight:600}
+  .btn-salir{background:#fff;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer;margin-left:6px}
+  #acceso.oculto{display:none}
+  #acceso{position:fixed;inset:0;background:rgba(246,247,249,.97);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  #acceso .caja{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;max-width:420px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+  #acceso h2{margin:0 0 8px;font-size:1.2rem}
+  .fila-clave{display:flex;gap:8px;margin-top:12px}
+  .msg-error{color:#92400e;background:#fff6e8;border:1px solid #f3d3a1;border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<div id="acceso">
+  <div class="caja">
+    <h2>Acceso a mi saldo</h2>
+    <div class="nota">Escribe tu clave de acceso. Solo se guarda en este navegador.</div>
+    <div class="fila-clave"><input type="password" id="claveAcceso" autocomplete="current-password" placeholder="Clave de acceso"><button type="button" class="btn" id="btnEntrar" onclick="entrar()">Entrar</button></div>
+    <div class="nota msg-error oculto" id="accesoMsg"></div>
+  </div>
+</div>
+<div class="wrap oculto" id="contenido">
+  <header>
+    <h1>Control del carro · Jeison</h1>
+    <div class="aviso">Página de solo lectura</div>
+    <div><span class="estado-sync" id="estadoSync">Conectando…</span><button type="button" class="btn-salir" onclick="cerrarSesion()">Cerrar sesión / cambiar clave</button></div>
+  </header>
+
+  <div class="card">
+    <h2>Mi saldo con el carro <span class="solo-lectura">Solo lectura</span></h2>
+    <div class="grid">
+      <div class="dato" style="background:var(--blue-soft)"><div class="t">Cuánto debes pagar ahora (saldo pendiente)</div><div class="v saldo-grande" id="rSaldo">$0.00</div><div class="s" id="rSaldoDet"></div></div>
+      <div class="dato"><div class="t">Último turno registrado</div><div class="v" id="rUltFecha" style="font-size:1.2rem">—</div><div class="s" id="rUltDet"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Calcular cuánto apartar al terminar tu turno</h2>
+    <div class="grid">
+      <div><div class="t" style="font-size:.9rem;color:var(--muted);margin-bottom:4px">Te entregaron el carro en:</div><div class="fijo" id="cEntrega">—</div></div>
+      <div><label for="cFin">Millas actuales al entregar el carro</label><input type="number" step="0.1" min="0" id="cFin" placeholder="Ej. 30520" inputmode="decimal"></div>
+    </div>
+    <div class="grid g4 calc">
+      <div class="dato"><div class="t">Millas recorridas</div><div class="v" id="cMi">—</div></div>
+      <div class="dato"><div class="t">Diésel a apartar</div><div class="v" id="cCobro">—</div><div class="s" id="cCobroDet"></div></div>
+      <div class="dato"><div class="t">Fondo de desgaste del carro</div><div class="v" id="cPrev">—</div><div class="s" id="cPrevDet"></div></div>
+      <div class="dato total"><div class="t">Total a apartar</div><div class="v" id="cTotal">—</div></div>
+    </div>
+    <div class="nota" id="cNota"></div>
+    <div class="nota">Cálculo solo de referencia para saber cuánto apartar. No guarda ni modifica ningún registro.</div>
+  </div>
+
+  <div class="card">
+    <h2>Detalle de saldo pendiente</h2>
+    <div class="scroll">
+    <table id="tablaR">
+      <thead><tr><th>Fecha recibido</th><th>Fecha devuelto</th><th>Millas de entrega</th><th>Saldo pendiente</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://jidxngprzbheoaafbcwz.supabase.co/functions/v1/control-carro";
+const CLAVE_LS = "control_carro_clave_jeison_vista";
+const VACIO = {ultimo_turno: null, pendientes: [], entrega_actual: null, tarifa_milla: null};
+let clave = "";
+try { clave = localStorage.getItem(CLAVE_LS) || ""; } catch (e) { clave = ""; }
+// Permite recibir la clave al entrar (por ejemplo ...vista_jeison.html#clave=...)
+(function claveDesdeEnlace(){
+  try {
+    const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const q = new URLSearchParams(location.search);
+    const c = h.get("clave") || q.get("clave");
+    if (c){
+      clave = c.trim();
+      try { localStorage.setItem(CLAVE_LS, clave); } catch (e) {}
+      history.replaceState(null, "", location.pathname);
+    }
+  } catch (e) {}
+})();
+
+function estadoSync(texto, tipo){
+  const el = document.getElementById("estadoSync");
+  el.textContent = texto;
+  el.className = "estado-sync" + (tipo ? " " + tipo : "");
+}
+function mostrarAcceso(msg){
+  document.getElementById("acceso").classList.remove("oculto");
+  document.getElementById("contenido").classList.add("oculto");
+  const m = document.getElementById("accesoMsg");
+  m.textContent = msg || "";
+  m.classList.toggle("oculto", !msg);
+}
+async function entrar(){
+  const v = claveAcceso.value.trim();
+  if (!v){ mostrarAcceso("Escribe tu clave de acceso."); return; }
+  clave = v;
+  btnEntrar.disabled = true;
+  const ok = await cargar();
+  btnEntrar.disabled = false;
+  if (ok){ try { localStorage.setItem(CLAVE_LS, clave); } catch (e) {} claveAcceso.value = ""; }
+}
+function cerrarSesion(){
+  try { localStorage.removeItem(CLAVE_LS); } catch (e) {}
+  clave = "";
+  mostrarAcceso("");
+  estadoSync("Sesión cerrada", "");
+}
+
+const dinero = n => "$" + Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const millas = n => Number(n).toLocaleString("en-US",{maximumFractionDigits:1});
+const fechaTxt = f => { if(!f || typeof f !== "string") return ""; const p=f.split("-"); return p.length===3 ? p[2]+"/"+p[1]+"/"+p[0] : ""; };
+const num = n => typeof n === "number" && isFinite(n);
+
+// Solo se usan fecha, millas y saldo; cualquier otro dato se ignora
+function limpiar(d){
+  if (!d || typeof d !== "object") return VACIO;
+  let u = null;
+  if (d.ultimo_turno && typeof d.ultimo_turno === "object"){
+    const x = d.ultimo_turno;
+    if (typeof x.fecha === "string" && num(x.ini) && num(x.fin)) u = {fecha: x.fecha, ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini};
+  }
+  const p = Array.isArray(d.pendientes) ? d.pendientes.filter(x => x && typeof x.fecha === "string" && num(x.ini) && num(x.fin) && num(x.saldo) && x.saldo >= 0)
+    .map(x => ({fecha: x.fecha, fecha_entrega: typeof x.fecha_entrega === "string" ? x.fecha_entrega : "", ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini, saldo: x.saldo})) : [];
+  let e = null;
+  if (d.entrega_actual && typeof d.entrega_actual === "object" && num(d.entrega_actual.millas))
+    e = {fecha: typeof d.entrega_actual.fecha === "string" ? d.entrega_actual.fecha : "", millas: d.entrega_actual.millas};
+  const tar = num(d.tarifa_milla) && d.tarifa_milla >= 0 ? d.tarifa_milla : null;
+  return {ultimo_turno: u, pendientes: p, entrega_actual: e, tarifa_milla: tar};
+}
+
+let cargando = false;
+async function cargar(){
+  if (!clave){ mostrarAcceso(""); return false; }
+  if (cargando) return false;
+  cargando = true;
+  try {
+    let res;
+    try { res = await fetch(API + "/jeison/resumen", {headers: {"x-clave-acceso": clave}}); }
+    catch (e) { estadoSync("Sin conexión", "error"); return false; }
+    if (res.status === 401 || res.status === 403){ estadoSync("Clave incorrecta", "error"); mostrarAcceso("La clave no es correcta. Escríbela de nuevo."); return false; }
+    if (!res.ok){ estadoSync("No se pudo actualizar", "error"); return false; }
+    const d = limpiar(await res.json());
+    datosActuales = d;
+    pintar();
+    document.getElementById("acceso").classList.add("oculto");
+    document.getElementById("contenido").classList.remove("oculto");
+    estadoSync("Actualizado", "ok");
+    return true;
+  } finally { cargando = false; }
+}
+
+function pintar(){
+  const d = datosActuales;
+  const pend = d.pendientes;
+  const total = Math.round(pend.reduce((a,x)=>a + x.saldo, 0) * 100) / 100;
+  rSaldo.textContent = dinero(total);
+  if (total <= 0){
+    rSaldoDet.textContent = "Al día — no tienes saldo pendiente";
+    rSaldo.className = "v saldo-grande ok";
+  } else {
+    const fechas = [...new Set(pend.map(x=>x.fecha))].sort();
+    rSaldoDet.textContent = fechas.length === 1 ? "Saldo pendiente del " + fechaTxt(fechas[0]) : "Saldo pendiente del " + fechaTxt(fechas[0]) + " al " + fechaTxt(fechas[fechas.length-1]);
+    rSaldo.className = "v saldo-grande pend";
+  }
+  const u = d.ultimo_turno;
+  if (u){
+    rUltFecha.textContent = fechaTxt(u.fecha);
+    rUltDet.textContent = "Recibiste el carro en " + millas(u.ini) + " mi y lo finalizaste en " + millas(u.fin) + " mi (" + millas(u.mi) + " millas recorridas).";
+  } else {
+    rUltFecha.textContent = "—";
+    rUltDet.textContent = "Todavía no hay turnos registrados.";
+  }
+  const tb = document.querySelector("#tablaR tbody"); tb.innerHTML = "";
+  if (pend.length === 0){
+    tb.innerHTML = "<tr><td colspan='4' style='text-align:left;color:var(--muted)'>No tienes saldos pendientes.</td></tr>";
+  } else {
+    pend.forEach(x=>{
+      const tr = document.createElement("tr");
+      [x.fecha_entrega ? fechaTxt(x.fecha_entrega) : "—", fechaTxt(x.fecha), millas(x.fin), dinero(x.saldo)].forEach(v=>{ const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  }
+  precalcular();
+}
+
+// Precálculo de referencia: no guarda nada
+let datosActuales = VACIO;
+function precalcular(){
+  const d = datosActuales;
+  const e = d.entrega_actual;
+  const DIESEL_MILLA = 6.10/18.0, DESGASTE_MILLA = 0.47;
+  const r2c = n => Math.round((n + Number.EPSILON) * 100) / 100;
+  cEntrega.innerHTML = "";
+  if (e){
+    cEntrega.appendChild(document.createTextNode(millas(e.millas) + " millas"));
+    if (e.fecha){ const sm = document.createElement("small"); sm.textContent = "Entrega del " + fechaTxt(e.fecha); cEntrega.appendChild(sm); }
+  } else cEntrega.textContent = "Todavía no hay millas de entrega registradas.";
+  const limpiarRes = () => { cMi.textContent = "—"; cCobro.textContent = "—"; cCobroDet.textContent = ""; cPrev.textContent = "—"; document.getElementById("cPrevDet").textContent = ""; cTotal.textContent = "—"; };
+  limpiarRes();
+  cNota.textContent = "";
+  if (cFin.value === "") return;
+  const fin = +cFin.value;
+  if (!e || !num(fin)){ cNota.textContent = "Escribe las millas que marca el carro."; return; }
+  if (fin < e.millas){ cNota.textContent = "Las millas actuales deben ser mayores o iguales a " + millas(e.millas) + "."; return; }
+  const mi = Math.round((fin - e.millas) * 10) / 10;
+  const diesel = r2c(mi * DIESEL_MILLA);
+  const fondo = r2c(mi * DESGASTE_MILLA);
+  cMi.textContent = millas(mi) + " mi";
+  cCobro.textContent = dinero(diesel);
+  cCobroDet.textContent = millas(mi) + " millas × " + dinero(r2c(DIESEL_MILLA)) + " por milla";
+  cPrev.textContent = dinero(fondo);
+  document.getElementById("cPrevDet").textContent = millas(mi) + " millas × " + dinero(DESGASTE_MILLA) + " por milla";
+  cTotal.textContent = dinero(r2c(diesel + fondo));
+}
+cFin.addEventListener("input", precalcular);
+
+document.getElementById("claveAcceso").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
+window.addEventListener("focus", () => { if (clave) cargar(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && clave) cargar(); });
+setInterval(() => { if (clave && !document.hidden) cargar(); }, 30000);
+if (clave) cargar(); else mostrarAcceso("");
+</script>
+</body>
+</html>
+
