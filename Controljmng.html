@@ -281,8 +281,9 @@ function calc(t){
   const diesel = t.conductor === "Jeison" ? r2(mi * DIESEL_MILLA) : 0;
   const fondo = r2(mi * DESGASTE_MILLA);
   const parte = t.conductor === "Jeison" ? t.cuota : r2(valor - fondo);
-  const limpia = t.conductor === "Jeison" ? r2(valor - diesel - fondo - t.cuota) : 0;
-  return {mi, diesel, fondo, parte, limpia, valor};
+  const sinIngreso = t.conductor === "Jeison" && !(valor > 0);
+  const limpia = t.conductor === "Jeison" && !sinIngreso ? r2(valor - diesel - fondo - t.cuota) : 0;
+  return {mi, diesel, fondo, parte, limpia, valor, sinIngreso};
 }
 
 function millasForm(){ return r2((+fFin.value) - (+fIni.value)); }
@@ -321,7 +322,7 @@ function leerForm(){
 
 function previo(){
   const t = leerForm();
-  lblVal.textContent = t.conductor === "Jeison" ? "Valor ganado ese día en Lyft ($)" : "Valor cobrado a Rafael ese día ($)";
+  lblVal.textContent = t.conductor === "Jeison" ? "Valor ganado ese día en Lyft ($) — opcional" : "Valor cobrado a Rafael ese día ($)";
   if (isNaN(t.ini) || isNaN(t.fin) || t.fin < t.ini){ msgForm.textContent = "Revisa las millas: las millas de fin deben ser mayores o iguales a las de inicio."; return; }
   msgForm.textContent = "";
   const c = calc(t);
@@ -340,9 +341,11 @@ function previo(){
   cFondo.textContent = dinero(c.fondo);
   cCuota.textContent = dinero(c.parte);
   sCuota.textContent = t.conductor === "Jeison" ? "Tu parte diaria de la cuota: " + dinero(t.cuota) : "Lo que Rafael aporta a la cuota después de su desgaste";
-  cLimpia.textContent = dinero(c.limpia);
-  sLimpia.textContent = t.conductor === "Jeison" ? "Lo que te queda para vivir" : "No aplica en los turnos de Rafael";
-  if (t.conductor === "Jeison")
+  cLimpia.textContent = c.sinIngreso ? "—" : dinero(c.limpia);
+  sLimpia.textContent = c.sinIngreso ? "Sin ingresos escritos: costos de tus millas " + dinero(r2(c.diesel + c.fondo + c.parte)) + " (diésel + desgaste + cuota)" : (t.conductor === "Jeison" ? "Lo que te queda para vivir" : "No aplica en los turnos de Rafael");
+  if (t.conductor === "Jeison" && c.sinIngreso)
+    frase.textContent = "Todavía no escribiste lo que ganaste en Lyft. En " + millas(c.mi) + " millas, los costos del carro son " + dinero(r2(c.diesel + c.fondo + c.parte)) + ": " + dinero(c.diesel) + " de diésel, " + dinero(c.fondo) + " de fondo de desgaste y " + dinero(c.parte) + " de cuota. La ganancia limpia se calcula cuando escribas tus ingresos.";
+  else if (t.conductor === "Jeison")
     frase.textContent = "De " + dinero(t.valor) + " ganados en " + millas(c.mi) + " millas, se apartan " + dinero(c.diesel) + " para diésel, " + dinero(c.fondo) + " para el fondo de desgaste y " + dinero(c.parte) + " para la cuota; te quedan " + dinero(c.limpia) + " limpios.";
   else
     frase.textContent = "Rafael recorrió " + millas(c.mi) + " millas y el cobro del turno es " + dinero(c.valor) + ". De ese cobro, " + dinero(c.fondo) + " van al fondo de desgaste y " + dinero(c.parte) + " abonan a la cuota.";
@@ -363,7 +366,7 @@ function pintarTablas(){
       accionCel = s > 0 ? '<button type="button" class="btn-mini" onclick="marcarPagado(' + i + ')">Marcar pagado</button>' : "";
     }
     accionCel = '<span class="acciones">' + accionCel + '<button type="button" class="btn-edit" onclick="editarTurno(' + i + ')">Editar</button><button type="button" class="btn-del" onclick="eliminarTurno(' + i + ')">Eliminar</button></span>';
-    tb.insertAdjacentHTML("beforeend", "<tr"+(t.id===editIdx?' class="fila-edit"':'')+"><td>"+(t.conductor==="Rafael" && t.fechaEntrega ? "<div style='white-space:nowrap'><small>Entregado:</small> <b>"+fechaHora(t.fechaEntrega, t.horaEntrega)+"</b></div><div style='white-space:nowrap'><small>Devuelto:</small> <b>"+fechaHora(t.fecha, t.horaDevolucion)+"</b></div>" : fechaTxt(t.fecha))+"</td><td>"+t.conductor+"</td><td>"+millas(t.ini)+"</td><td>"+millas(t.fin)+"</td><td>"+millas(c.mi)+"</td><td>"+dinero(c.valor)+(t.conductor==="Rafael" ? " <small>(" + (t.manual ? "ajustado a mano" : dinero(tarifaTurno(t)) + "/mi") + ")</small>" : "")+"</td><td>"+dinero(c.diesel)+"</td><td>"+dinero(c.fondo)+"</td><td>"+dinero(c.parte)+"</td><td>"+(t.conductor==="Jeison"?dinero(c.limpia):"—")+"</td><td>"+pagadoCel+"</td><td>"+saldoCel+"</td><td>"+accionCel+"</td></tr>");
+    tb.insertAdjacentHTML("beforeend", "<tr"+(t.id===editIdx?' class="fila-edit"':'')+"><td>"+(t.conductor==="Rafael" && t.fechaEntrega ? "<div style='white-space:nowrap'><small>Entregado:</small> <b>"+fechaHora(t.fechaEntrega, t.horaEntrega)+"</b></div><div style='white-space:nowrap'><small>Devuelto:</small> <b>"+fechaHora(t.fecha, t.horaDevolucion)+"</b></div>" : fechaTxt(t.fecha))+"</td><td>"+t.conductor+"</td><td>"+millas(t.ini)+"</td><td>"+millas(t.fin)+"</td><td>"+millas(c.mi)+"</td><td>"+dinero(c.valor)+(t.conductor==="Rafael" ? " <small>(" + (t.manual ? "ajustado a mano" : dinero(tarifaTurno(t)) + "/mi") + ")</small>" : "")+"</td><td>"+dinero(c.diesel)+"</td><td>"+dinero(c.fondo)+"</td><td>"+dinero(c.parte)+"</td><td>"+(t.conductor==="Jeison"?(c.sinIngreso?"— <small>(sin ingresos escritos)</small>":dinero(c.limpia)):"—")+"</td><td>"+pagadoCel+"</td><td>"+saldoCel+"</td><td>"+accionCel+"</td></tr>");
   });
   aFondo.textContent = dinero(aF);
   aFondoDet.textContent = "Por " + millas(millasMes) + " millas de todos los turnos desde el " + fechaTxt(INICIO);
@@ -657,8 +660,9 @@ function mensajeTurnoRafael(d, t){
 async function guardar(){
   if (guardandoAhora) return; // doble clic
   const t = leerForm();
-  if (fIni.value === "" || fFin.value === "" || fVal.value === ""){ mostrarMsg(msgForm, "Completa las millas de inicio, las millas de fin y el valor antes de guardar.", true); return; }
-  if (!t.fecha || isNaN(t.ini) || isNaN(t.fin) || t.ini < 0 || t.fin < t.ini || isNaN(t.valor) || t.valor < 0){ mostrarMsg(msgForm, "Revisa los datos antes de guardar.", true); return; }
+  if (fIni.value === "" || fFin.value === "" || (fVal.value === "" && t.conductor !== "Jeison")){ mostrarMsg(msgForm, t.conductor === "Jeison" ? "Completa las millas de inicio y las millas de fin antes de guardar." : "Completa las millas de inicio, las millas de fin y el valor antes de guardar.", true); msgForm.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  if (t.conductor === "Jeison" && fVal.value === "") t.valor = 0;
+  if (!t.fecha || isNaN(t.ini) || isNaN(t.fin) || t.ini < 0 || t.fin < t.ini || isNaN(t.valor) || t.valor < 0){ mostrarMsg(msgForm, "Revisa los datos antes de guardar.", true); msgForm.scrollIntoView({behavior:"smooth", block:"center"}); return; }
   if (t.conductor === "Jeison" && carroConRafael()){ mostrarMsg(msgForm, mensajeBloqueoRafael(), true); return; }
   const conflicto = buscarConflicto(t, -1);
   if (conflicto){ mostrarMsg(msgForm, conflicto, true); return; }
@@ -673,8 +677,9 @@ async function guardar(){
     aplicarEstado(d);
     mostrarMsg(msgForm, t.conductor === "Rafael" ? mensajeTurnoRafael(d, t) : "Turno guardado en Supabase.", false);
   } catch (e) {
-    mostrarMsg(msgForm, e.mensaje, true);
+    mostrarMsg(msgForm, e.mensaje || "No se pudo guardar el turno.", true);
   } finally {
+    msgForm.scrollIntoView({behavior:"smooth", block:"center"});
     setTimeout(() => { guardandoAhora = false; btnGuardar.disabled = false; }, 600);
   }
 }
