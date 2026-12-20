@@ -163,7 +163,7 @@ function limpiar(d){
     const x = d.ultimo_turno;
     if (typeof x.fecha === "string" && num(x.ini) && num(x.fin)) u = {fecha: x.fecha, ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini};
   }
-  const p = Array.isArray(d.pendientes) ? d.pendientes.filter(x => x && typeof x.fecha === "string" && num(x.ini) && num(x.fin) && num(x.saldo) && x.saldo > 0)
+  const p = Array.isArray(d.pendientes) ? d.pendientes.filter(x => x && typeof x.fecha === "string" && num(x.ini) && num(x.fin) && num(x.saldo) && x.saldo >= 0)
     .map(x => ({fecha: x.fecha, fecha_entrega: typeof x.fecha_entrega === "string" ? x.fecha_entrega : "", ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini, saldo: x.saldo})) : [];
   let e = null;
   if (d.entrega_actual && typeof d.entrega_actual === "object" && num(d.entrega_actual.millas))
@@ -198,7 +198,7 @@ function pintar(){
   const pend = d.pendientes;
   const total = Math.round(pend.reduce((a,x)=>a + x.saldo, 0) * 100) / 100;
   rSaldo.textContent = dinero(total);
-  if (pend.length === 0){
+  if (total <= 0){
     rSaldoDet.textContent = "Al día — no tienes saldo pendiente";
     rSaldo.className = "v saldo-grande ok";
   } else {
