@@ -226,6 +226,30 @@
       <div class="nota">El fondo de desgaste se guarda aparte y nunca se mezcla con la cuota de $1,800.</div>
     </div>
 
+    <div class="card" id="cajaMensual">
+      <h2>Caja mensual del carro</h2>
+      <div style="max-width:280px;margin-bottom:12px"><label for="cmMes">Mes</label><select id="cmMes"></select></div>
+      <h3>Millas del mes</h3>
+      <div class="grid g3">
+        <div class="dato rafael-card"><div class="t">Millas de Rafael</div><div class="v" id="cmMiR">0 mi</div><div class="s" id="cmPctR"></div></div>
+        <div class="dato"><div class="t">Millas de Jeison</div><div class="v" id="cmMiJ">0 mi</div><div class="s" id="cmPctJ"></div></div>
+        <div class="dato"><div class="t">Total del mes</div><div class="v" id="cmMiT">0 mi</div><div class="s" id="cmMiTDet"></div></div>
+      </div>
+      <h3>Ingresos a la caja del carro en el mes</h3>
+      <div class="grid g3">
+        <div class="dato rafael-card"><div class="t">Aportado por Rafael</div><div class="v" id="cmPagR">$0.00</div><div class="s">Lo que Rafael pagó en sus turnos del mes</div></div>
+        <div class="dato"><div class="t">Aportado por Jeison</div><div class="v" id="cmPagJ">$0.00</div><div class="s">Lo que Jeison aportó en sus turnos del mes</div></div>
+        <div class="dato limpia"><div class="t">Total aportado entre los dos</div><div class="v" id="cmPagT">$0.00</div><div class="s">Suma de lo aportado por Rafael y por Jeison</div></div>
+      </div>
+      <h3>Costos y cuota del mes</h3>
+      <div class="grid g3">
+        <div class="dato fondo"><div class="t">Fondo de desgaste y mantenimiento del mes</div><div class="v" id="cmFondo">$0.00</div><div class="s" id="cmFondoDet"></div></div>
+        <div class="dato diesel"><div class="t">Diésel de Jeison del mes</div><div class="v" id="cmDiesel">$0.00</div><div class="s" id="cmDieselDet"></div></div>
+        <div class="dato cuota"><div class="t">Cuota mensual del carro (separada del desgaste)</div><div class="v" id="cmCuota">$1,800.00</div><div class="s">La cuota de $1,800 va aparte y nunca se suma con el desgaste</div></div>
+      </div>
+      <div class="frase" id="cmFrase"></div>
+    </div>
+
     <div class="card oculto">
       <h2>Mi meta del día</h2>
       <div class="grid g3">
@@ -497,7 +521,7 @@ function aplicarEstado(d){
   }
   if (editIdx >= 0 && !turnos.some(t => t.id === editIdx)){ editIdx = -1; cajaEditar.classList.add("oculto"); }
   if (d.config) pintarCarroConRafael();
-  marcarRapidos(); previo(); pintarTablas();
+  marcarRapidos(); previo(); pintarTablas(); pintarCajaMensual();
 }
 
 function mostrarAcceso(msg){
@@ -652,6 +676,53 @@ function pintarMeta(){
   }
 }
 
+
+// ---------- Caja mensual del carro ----------
+const MESES_ES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const mesActualNY = () => new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York", year: "numeric", month: "2-digit"}).format(new Date()).slice(0, 7);
+const nombreMes = m => { const p = m.split("-"); return MESES_ES[+p[1] - 1] + " de " + p[0]; };
+let cmMesElegido = null;
+function pintarCajaMensual(){
+  const sel = document.getElementById("cmMes");
+  if (!sel) return;
+  const meses = [...new Set(turnos.map(t => String(t.fecha).slice(0, 7)).concat([mesActualNY()]))].sort();
+  if (!cmMesElegido || !meses.includes(cmMesElegido)) cmMesElegido = mesActualNY();
+  sel.innerHTML = meses.map(m => '<option value="' + m + '">' + nombreMes(m) + '</option>').join("");
+  sel.value = cmMesElegido;
+  const del = turnos.filter(t => String(t.fecha).slice(0, 7) === cmMesElegido);
+  let miR = 0, miJ = 0, pagR = 0, pagJ = 0;
+  del.forEach(t => {
+    const mi = r2(t.fin - t.ini);
+    if (t.conductor === "Rafael"){ miR += mi; pagR += (t.pagado || 0); }
+    else { miJ += mi; pagJ += (t.pagado || 0); }
+  });
+  miR = r2(miR); miJ = r2(miJ); pagR = r2(pagR); pagJ = r2(pagJ);
+  const miT = r2(miR + miJ), pagT = r2(pagR + pagJ);
+  const fondo = r2(miT * DESGASTE_MILLA), diesel = r2(miJ * DIESEL_MILLA);
+  const libre = r2(pagT - fondo - diesel), dif = r2(libre - CUOTA_MES);
+  const g = id => document.getElementById(id);
+  g("cmMiR").textContent = millas(miR) + " mi";
+  g("cmMiJ").textContent = millas(miJ) + " mi";
+  g("cmMiT").textContent = millas(miT) + " mi";
+  g("cmPctR").textContent = miT > 0 ? (miR / miT * 100).toFixed(1) + "% del uso del carro en el mes" : "";
+  g("cmPctJ").textContent = miT > 0 ? (miJ / miT * 100).toFixed(1) + "% del uso del carro en el mes" : "";
+  g("cmMiTDet").textContent = del.length === 1 ? "1 turno registrado en " + nombreMes(cmMesElegido) : del.length + " turnos registrados en " + nombreMes(cmMesElegido);
+  g("cmPagR").textContent = dinero(pagR);
+  g("cmPagJ").textContent = dinero(pagJ);
+  g("cmPagT").textContent = dinero(pagT);
+  g("cmFondo").textContent = dinero(fondo);
+  g("cmFondoDet").textContent = millas(miT) + " millas del mes × $0.47 por milla";
+  g("cmDiesel").textContent = dinero(diesel);
+  g("cmDieselDet").textContent = millas(miJ) + " millas de Jeison × $0.339 por milla. Rafael paga su propio diésel.";
+  g("cmCuota").textContent = dinero(CUOTA_MES);
+  const nom = nombreMes(cmMesElegido);
+  if (del.length === 0){ g("cmFrase").textContent = "En " + nom + " no hay turnos registrados, así que no hay aportes ni costos del carro ese mes. La cuota mensual del carro es " + dinero(CUOTA_MES) + "."; return; }
+  let fr = "En " + nom + " entraron " + dinero(pagT) + " a la caja del carro. Después de apartar " + dinero(fondo) + " para el fondo de desgaste y mantenimiento y " + dinero(diesel) + " para el diésel de Jeison, ";
+  fr += libre >= 0 ? "quedaron libres " + dinero(libre) + ". " : "no quedó nada libre y faltan " + dinero(-libre) + " solo para cubrir el desgaste y el diésel. ";
+  if (dif >= 0) fr += "Con eso alcanza para la cuota mensual de " + dinero(CUOTA_MES) + " y sobran " + dinero(dif) + ".";
+  else fr += "Para cubrir la cuota mensual de " + dinero(CUOTA_MES) + " faltan " + dinero(-dif) + ".";
+  g("cmFrase").textContent = fr;
+}
 function describir(o){
   return fechaTxt(o.fecha) + ", " + o.conductor + ", de " + millas(o.ini) + " a " + millas(o.fin) + " mi";
 }
@@ -883,7 +954,7 @@ async function guardarEntrega(){
 }
 function alCambiarPrecio(){
   if (fCond.value === "Rafael" && !valorRafaelAjustado) autoValorRafael();
-  marcarRapidos(); previo(); pintarTablas();
+  marcarRapidos(); previo(); pintarTablas(); pintarCajaMensual();
 }
 function marcarRapidos(){
   const p = r2(precio());
@@ -906,6 +977,7 @@ fFecha.addEventListener("input", pintarMeta);
 previo(); pintarTablas();
 if (clave) cargarEstado(); else mostrarAcceso("");
 </script>
+<script>document.getElementById("cmMes").addEventListener("change", e => { cmMesElegido = e.target.value; pintarCajaMensual(); });</script>
 </body>
 </html>
 
