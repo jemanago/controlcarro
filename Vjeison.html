@@ -152,6 +152,8 @@ function cerrarSesion(){
 
 const dinero = n => "$" + Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const millas = n => Number(n).toLocaleString("en-US",{maximumFractionDigits:1});
+const hora12 = h => { if (!h || typeof h !== "string") return ""; const p = h.slice(0,5).split(":"); let hh = +p[0]; const ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12; if (hh === 0) hh = 12; return hh + ":" + p[1] + " " + ap; };
+const fechaHora = (f, h) => fechaTxt(f) + (hora12(h) ? " · " + hora12(h) : "");
 const fechaTxt = f => { if(!f || typeof f !== "string") return ""; const p=f.split("-"); return p.length===3 ? p[2]+"/"+p[1]+"/"+p[0] : ""; };
 const num = n => typeof n === "number" && isFinite(n);
 
@@ -164,7 +166,7 @@ function limpiar(d){
     if (typeof x.fecha === "string" && num(x.ini) && num(x.fin)) u = {fecha: x.fecha, ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini};
   }
   const p = Array.isArray(d.pendientes) ? d.pendientes.filter(x => x && typeof x.fecha === "string" && num(x.ini) && num(x.fin) && num(x.saldo) && x.saldo >= 0)
-    .map(x => ({fecha: x.fecha, fecha_entrega: typeof x.fecha_entrega === "string" ? x.fecha_entrega : "", ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini, saldo: x.saldo})) : [];
+    .map(x => ({fecha: x.fecha, fecha_entrega: typeof x.fecha_entrega === "string" ? x.fecha_entrega : "", hora_entrega: typeof x.hora_entrega === "string" ? x.hora_entrega : "", hora_devolucion: typeof x.hora_devolucion === "string" ? x.hora_devolucion : "", ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini, saldo: x.saldo})) : [];
   let e = null;
   if (d.entrega_actual && typeof d.entrega_actual === "object" && num(d.entrega_actual.millas))
     e = {fecha: typeof d.entrega_actual.fecha === "string" ? d.entrega_actual.fecha : "", millas: d.entrega_actual.millas};
@@ -220,7 +222,7 @@ function pintar(){
   } else {
     pend.forEach(x=>{
       const tr = document.createElement("tr");
-      [x.fecha_entrega ? fechaTxt(x.fecha_entrega) : "—", fechaTxt(x.fecha), millas(x.fin), dinero(x.saldo)].forEach(v=>{ const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
+      [x.fecha_entrega ? fechaHora(x.fecha_entrega, x.hora_entrega) : "—", fechaHora(x.fecha, x.hora_devolucion), millas(x.fin), dinero(x.saldo)].forEach(v=>{ const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
       tb.appendChild(tr);
     });
   }
