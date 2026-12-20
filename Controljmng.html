@@ -133,16 +133,16 @@
       <h2>Registrar turno del día</h2>
       <div class="aviso-rafael oculto" id="avisoTurnoRafael"><span id="avisoTurnoTxt"></span></div>
       <div class="grid g3">
-        <div id="cajaFechaEntrega" class="oculto"><label for="fFechaEntrega">Fecha de entrega</label><input type="date" id="fFechaEntrega" readonly></div>
-        <div><label for="fHoraEntrega">Hora de entrega</label><input type="time" id="fHoraEntrega"></div>
+        <div id="cajaFechaEntrega" class="oculto"><label for="fFechaEntrega" id="lblFechaEntrega">Fecha de entrega</label><input type="date" id="fFechaEntrega" readonly></div>
+        <div><label for="fHoraEntrega" id="lblHoraEntrega">Hora de entrega</label><input type="time" id="fHoraEntrega"></div>
         <div><label for="fFecha" id="lblFecha">Fecha</label><input type="date" id="fFecha" value="2026-12-19"></div>
         <div><label for="fHoraDevolucion">Hora de devolución</label><input type="time" id="fHoraDevolucion"></div>
         <div><label for="fCond">Conductor</label>
           <select id="fCond"><option>Jeison</option><option>Rafael</option></select></div>
-        <div><label for="fVal" id="lblVal">Valor ganado ese día en Lyft ($)</label><input type="number" step="0.01" min="0" id="fVal" value="400"></div>
+        <div><label for="fVal" id="lblVal">Total a aportar al carro ($)</label><input type="number" step="0.01" min="0" id="fVal" value="400"></div>
         <div><label for="fIni">Millas de inicio</label><input type="number" step="0.1" id="fIni" value="30000"></div>
         <div><label for="fFin">Millas de fin</label><input type="number" step="0.1" id="fFin" value="30200"></div>
-        <div id="cajaPagado" class="oculto"><label for="fPagado">Pagado por Rafael ($)</label><input type="number" step="0.01" min="0" id="fPagado" value="0">
+        <div id="cajaPagado" class="oculto"><label for="fPagado" id="lblPagado">Pagado por Rafael ($)</label><input type="number" step="0.01" min="0" id="fPagado" value="0">
           <div class="nota" id="notaPagado"></div></div>
         <div style="align-self:end"><div class="nota" id="notaVal"></div><div class="nota" id="notaFavor" style="font-weight:600;color:var(--green)"></div></div>
       </div>
@@ -159,7 +159,7 @@
         <div class="dato diesel"><div class="t">Diésel</div><div class="v" id="cDiesel">$0.00</div><div class="s" id="sDiesel">$0.339 por milla, solo en tus turnos</div></div>
         <div class="dato fondo"><div class="t">Fondo de desgaste del carro</div><div class="v" id="cFondo">$0.00</div><div class="s">$0.47 por milla (depreciación, llantas, aceite y filtros)</div></div>
         <div class="dato cuota"><div class="t">Parte de cuota</div><div class="v" id="cCuota">$0.00</div><div class="s" id="sCuota"></div></div>
-        <div class="dato limpia"><div class="t">Ganancia limpia para vivir</div><div class="v" id="cLimpia">$0.00</div><div class="s" id="sLimpia"></div></div>
+        <div class="dato limpia" id="cajaLimpia"><div class="t">Ganancia limpia para vivir</div><div class="v" id="cLimpia">$0.00</div><div class="s" id="sLimpia"></div></div>
       </div>
       <div class="frase" id="frase"></div>
     </div>
@@ -168,7 +168,7 @@
       <h2>Turnos registrados</h2>
       <div class="scroll">
       <table id="tablaJ">
-        <thead><tr><th>Fecha</th><th>Conductor</th><th>Millas de inicio</th><th>Millas de fin</th><th>Millas recorridas</th><th>Valor del día</th><th>Diésel</th><th>Fondo de desgaste</th><th>Parte de cuota</th><th>Ganancia limpia</th><th>Pagado por Rafael</th><th>Saldo pendiente</th><th>Acción</th></tr></thead>
+        <thead><tr><th>Fecha</th><th>Conductor</th><th>Millas de inicio</th><th>Millas de fin</th><th>Millas recorridas</th><th>Valor del día / Total a aportar</th><th>Diésel</th><th>Fondo de desgaste</th><th>Parte de cuota</th><th>Pagado / Aportado</th><th>Saldo pendiente</th><th>Acción</th></tr></thead>
         <tbody></tbody>
       </table>
       </div>
@@ -178,14 +178,14 @@
     <div class="card editando oculto" id="cajaEditar">
       <h2 id="eTit">Editar turno</h2>
       <div class="grid g3">
-        <div id="eCajaFechaEntrega" class="oculto"><label for="eFechaEntrega">Fecha de entrega</label><input type="date" id="eFechaEntrega"></div>
-        <div><label for="eHoraEntrega">Hora de entrega</label><input type="time" id="eHoraEntrega"></div>
+        <div id="eCajaFechaEntrega" class="oculto"><label for="eFechaEntrega" id="eLblFechaEntrega">Fecha de entrega</label><input type="date" id="eFechaEntrega"></div>
+        <div><label for="eHoraEntrega" id="eLblHoraEntrega">Hora de entrega</label><input type="time" id="eHoraEntrega"></div>
         <div><label for="eFecha" id="eLblFecha">Fecha</label><input type="date" id="eFecha"></div>
         <div><label for="eHoraDevolucion">Hora de devolución</label><input type="time" id="eHoraDevolucion"></div>
         <div><label for="eIni">Millas de inicio</label><input type="number" step="0.1" id="eIni"></div>
         <div><label for="eFin">Millas de fin</label><input type="number" step="0.1" id="eFin"></div>
         <div><label for="eVal" id="eLblVal">Valor del día ($)</label><input type="number" step="0.01" min="0" id="eVal"></div>
-        <div id="eCajaPagado"><label for="ePagado">Pagado por Rafael ($)</label><input type="number" step="0.01" min="0" id="ePagado"></div>
+        <div id="eCajaPagado"><label for="ePagado" id="eLblPagado">Pagado por Rafael ($)</label><input type="number" step="0.01" min="0" id="ePagado"></div>
         <div id="eCajaCuota"><label for="eCuota">Parte de cuota diaria de ese turno</label>
           <select id="eCuota">
             <option value="54.24">$54.24 (Rafael: 500 millas por semana)</option>
@@ -214,12 +214,19 @@
           </div>
         </div>
         <div class="dato cuota"><div class="t">Cuota del carro cubierta</div><div class="v" id="aCuota">$0.00</div><div class="s" id="aCuotaDet"></div><div class="barra"><div id="aBarra" style="width:0%"></div></div></div>
-        <div class="dato limpia"><div class="t">Ganancia limpia acumulada</div><div class="v" id="aLimpia">$0.00</div><div class="s">Lo que te queda para vivir</div></div>
+        <div class="dato limpia"><div class="t">Mi aporte al carro</div><div class="v" id="aLimpia">$0.00</div><div class="s" id="aLimpiaDet"></div>
+          <div class="mini">
+            <div><div class="mt">Ya aporté</div><div class="mv ok" id="jYaAporte">$0.00</div></div>
+            <div><div class="mt">Saldo debiendo</div><div class="mv pend" id="jPend">$0.00</div></div>
+            <div><div class="mt">Saldo a favor</div><div class="mv ok" id="jFavor">$0.00</div></div>
+            <div><div class="mt">Millas de Jeison</div><div class="mv" id="jMillasJ">0</div></div>
+          </div>
+        </div>
       </div>
       <div class="nota">El fondo de desgaste se guarda aparte y nunca se mezcla con la cuota de $1,800.</div>
     </div>
 
-    <div class="card">
+    <div class="card oculto">
       <h2>Mi meta del día</h2>
       <div class="grid g3">
         <div class="dato"><div class="t">Mi meta diaria para vivir</div><div class="v" id="mMeta">$0.00</div><div class="s">Se cambia en "Ajustes de Jeison"</div></div>
@@ -271,9 +278,16 @@ function cobro(t){
   return t.valor;
 }
 function saldo(t){
-  if (t.conductor !== "Rafael") return 0;
   return Math.max(0, r2(cobro(t) - (t.pagado || 0)));
 }
+let valorJeisonAjustado = false;
+function aporteJeisonAuto(){
+  const mi = millasForm();
+  if (fFin.value === "" || isNaN(mi) || mi < 0) fVal.value = "";
+  else fVal.value = r2(r2(mi * DIESEL_MILLA) + r2(mi * DESGASTE_MILLA)).toFixed(2);
+}
+// Neto de Jeison sumando todos sus turnos (positivo = debe, negativo = a favor)
+function netoJeison(){ return r2(turnos.filter(t => t.conductor === "Jeison").reduce((a,t) => a + cobro(t) - (t.pagado || 0), 0)); }
 
 function calc(t){
   const mi = r2(t.fin - t.ini);
@@ -302,11 +316,13 @@ function cambioConductor(){
       autoValorRafael();
       fPagado.value = "0";
     } else {
-      fVal.value = valorJeisonGuardado;
+      valorJeisonAjustado = false;
+      aporteJeisonAuto();
     }
     conductorAnterior = c;
   }
-  cajaPagado.classList.toggle("oculto", c !== "Rafael");
+  cajaPagado.classList.remove("oculto");
+  document.getElementById("lblPagado").textContent = c === "Rafael" ? "Pagado por Rafael ($)" : "Cuánto aportaste hoy al carro ($)";
 }
 
 function leerForm(){
@@ -315,26 +331,34 @@ function leerForm(){
     t.manual = valorRafaelAjustado && r2(t.valor) !== r2(r2(t.fin - t.ini) * precio());
     const p = +fPagado.value;
     t.pagado = isNaN(p) || p < 0 ? 0 : r2(p);
-
+  } else {
+    t.manual = valorJeisonAjustado;
+    const p = +fPagado.value;
+    t.pagado = isNaN(p) || p < 0 ? 0 : r2(p);
   }
   return t;
 }
 
 function previo(){
   const t = leerForm();
-  lblVal.textContent = t.conductor === "Jeison" ? "Valor ganado ese día en Lyft ($) — opcional" : "Valor cobrado a Rafael ese día ($)";
-  if (isNaN(t.ini) || isNaN(t.fin) || t.fin < t.ini){ msgForm.textContent = "Revisa las millas: las millas de fin deben ser mayores o iguales a las de inicio."; return; }
+  lblVal.textContent = t.conductor === "Jeison" ? "Total a aportar al carro ($)" : "Valor cobrado a Rafael ese día ($)";
+  document.getElementById("cajaLimpia").classList.toggle("oculto", t.conductor === "Jeison");
+  if (isNaN(t.ini) || isNaN(t.fin) || t.fin < t.ini){ if (t.conductor === "Jeison") notaVal.textContent = "Escribe tus millas de fin y aquí verás el desglose: diésel + desgaste del carro."; msgForm.textContent = "Revisa las millas: las millas de fin deben ser mayores o iguales a las de inicio."; return; }
   msgForm.textContent = "";
   const c = calc(t);
   notaVal.textContent = t.conductor === "Rafael"
     ? (t.manual ? "Valor ajustado a mano. El cálculo automático sería " + dinero(r2(c.mi * precio())) + "." : "Calculado solo: " + millas(c.mi) + " millas × " + dinero(precio()) + " = " + dinero(r2(c.mi * precio())) + ". Puedes ajustarlo si quieres.")
-    : "";
+    : (fFin.value === "" ? "Se calcula solo con tus millas: diésel + desgaste del carro." : (t.manual ? "Valor ajustado a mano. El cálculo automático sería " + dinero(r2(c.diesel + c.fondo)) + "." : "Diésel: " + dinero(c.diesel) + " + Desgaste del carro: " + dinero(c.fondo) + " = " + dinero(r2(c.diesel + c.fondo)) + ". Puedes ajustarlo si quieres."));
   const nf = document.getElementById("notaFavor");
   if (t.conductor === "Rafael" && saldoAFavorR > 0 && !isNaN(c.valor)) {
-    nf.textContent = "Saldo a favor previo: " + dinero(r2(saldoAFavorR)) + " · Neto a cobrar hoy: " + dinero(Math.max(0, r2(c.valor - saldoAFavorR)));
+    nf.textContent = "Saldo a favor previo: " + dinero(r2(saldoAFavorR)) + " · Neto a cobrar hoy: " + dinero(Math.max(0, r2(c.valor - saldoAFavorR))); }
+  else if (t.conductor === "Jeison" && netoJeison() < 0 && !isNaN(c.valor)) {
+    nf.textContent = "Saldo a favor previo: " + dinero(r2(-netoJeison())) + " · Neto a aportar hoy: " + dinero(Math.max(0, r2(c.valor + netoJeison())));
   } else nf.textContent = "";
   if (t.conductor === "Rafael")
     notaPagado.textContent = "Saldo pendiente de este turno: " + dinero(Math.max(0, r2(c.valor - (t.pagado || 0)))) + ". Déjalo en 0 si todavía no te ha pagado.";
+  else
+    notaPagado.textContent = "Saldo pendiente de este turno: " + dinero(Math.max(0, r2(c.valor - (t.pagado || 0)))) + ". Déjalo en 0 si todavía no aportaste.";
   resumenTurno.textContent = t.conductor + " · " + millas(t.ini) + " a " + millas(t.fin) + " millas = " + millas(c.mi) + " millas · valor del día " + dinero(c.valor);
   cDiesel.textContent = dinero(c.diesel);
   sDiesel.textContent = t.conductor === "Jeison" ? "$0.339 por milla, solo en tus turnos" : "Rafael pone su propio diésel";
@@ -343,30 +367,29 @@ function previo(){
   sCuota.textContent = t.conductor === "Jeison" ? "Tu parte diaria de la cuota: " + dinero(t.cuota) : "Lo que Rafael aporta a la cuota después de su desgaste";
   cLimpia.textContent = c.sinIngreso ? "—" : dinero(c.limpia);
   sLimpia.textContent = c.sinIngreso ? "Sin ingresos escritos: costos de tus millas " + dinero(r2(c.diesel + c.fondo + c.parte)) + " (diésel + desgaste + cuota)" : (t.conductor === "Jeison" ? "Lo que te queda para vivir" : "No aplica en los turnos de Rafael");
-  if (t.conductor === "Jeison" && c.sinIngreso)
-    frase.textContent = "Todavía no escribiste lo que ganaste en Lyft. En " + millas(c.mi) + " millas, los costos del carro son " + dinero(r2(c.diesel + c.fondo + c.parte)) + ": " + dinero(c.diesel) + " de diésel, " + dinero(c.fondo) + " de fondo de desgaste y " + dinero(c.parte) + " de cuota. La ganancia limpia se calcula cuando escribas tus ingresos.";
-  else if (t.conductor === "Jeison")
-    frase.textContent = "De " + dinero(t.valor) + " ganados en " + millas(c.mi) + " millas, se apartan " + dinero(c.diesel) + " para diésel, " + dinero(c.fondo) + " para el fondo de desgaste y " + dinero(c.parte) + " para la cuota; te quedan " + dinero(c.limpia) + " limpios.";
+  if (t.conductor === "Jeison")
+    frase.textContent = "En " + millas(c.mi) + " millas te toca aportar al carro " + dinero(c.valor) + ": " + dinero(c.diesel) + " de diésel y " + dinero(c.fondo) + " de fondo de desgaste. Aportaste " + dinero(t.pagado || 0) + ", saldo pendiente de este turno: " + dinero(Math.max(0, r2(c.valor - (t.pagado || 0)))) + ".";
   else
     frase.textContent = "Rafael recorrió " + millas(c.mi) + " millas y el cobro del turno es " + dinero(c.valor) + ". De ese cobro, " + dinero(c.fondo) + " van al fondo de desgaste y " + dinero(c.parte) + " abonan a la cuota.";
 }
 
 function pintarTablas(){
   const tb = document.querySelector("#tablaJ tbody"); tb.innerHTML = "";
-  let aF=0, aC=0, aL=0, millasMes=0, aporteR=0, prodR=0, pagadoR=0, pendR=0, miR=0, nR=0;
+  let aF=0, aC=0, millasMes=0, miJ=0, apJ=0, pagJ=0, aporteR=0, prodR=0, pagadoR=0, pendR=0, miR=0, nR=0;
   turnos.forEach((t, i)=>{
     const c = calc(t);
-    aF += c.fondo; aC += c.parte; aL += c.limpia; millasMes += c.mi;
+    aF += c.fondo; aC += c.parte; millasMes += c.mi;
+    if (t.conductor === "Jeison"){ miJ += c.mi; apJ += c.valor; pagJ += (t.pagado || 0); }
     let pagadoCel = "—", saldoCel = "—", accionCel = "—";
-    if (t.conductor === "Rafael"){
+    {
       const s = saldo(t);
-      aporteR += c.parte; prodR += c.valor; pagadoR += (t.pagado || 0); pendR += s; miR += c.mi; nR++;
+      if (t.conductor === "Rafael") { aporteR += c.parte; prodR += c.valor; pagadoR += (t.pagado || 0); pendR += s; miR += c.mi; nR++; }
       pagadoCel = dinero(t.pagado || 0);
       saldoCel = s > 0 ? '<span class="estado-pend">' + dinero(s) + '</span>' : '<span class="estado-ok">Sin saldo</span>';
       accionCel = s > 0 ? '<button type="button" class="btn-mini" onclick="marcarPagado(' + i + ')">Marcar pagado</button>' : "";
     }
     accionCel = '<span class="acciones">' + accionCel + '<button type="button" class="btn-edit" onclick="editarTurno(' + i + ')">Editar</button><button type="button" class="btn-del" onclick="eliminarTurno(' + i + ')">Eliminar</button></span>';
-    tb.insertAdjacentHTML("beforeend", "<tr"+(t.id===editIdx?' class="fila-edit"':'')+"><td>"+(t.conductor==="Rafael" && t.fechaEntrega ? "<div style='white-space:nowrap'><small>Entregado:</small> <b>"+fechaHora(t.fechaEntrega, t.horaEntrega)+"</b></div><div style='white-space:nowrap'><small>Devuelto:</small> <b>"+fechaHora(t.fecha, t.horaDevolucion)+"</b></div>" : fechaTxt(t.fecha))+"</td><td>"+t.conductor+"</td><td>"+millas(t.ini)+"</td><td>"+millas(t.fin)+"</td><td>"+millas(c.mi)+"</td><td>"+dinero(c.valor)+(t.conductor==="Rafael" ? " <small>(" + (t.manual ? "ajustado a mano" : dinero(tarifaTurno(t)) + "/mi") + ")</small>" : "")+"</td><td>"+dinero(c.diesel)+"</td><td>"+dinero(c.fondo)+"</td><td>"+dinero(c.parte)+"</td><td>"+(t.conductor==="Jeison"?(c.sinIngreso?"— <small>(sin ingresos escritos)</small>":dinero(c.limpia)):"—")+"</td><td>"+pagadoCel+"</td><td>"+saldoCel+"</td><td>"+accionCel+"</td></tr>");
+    tb.insertAdjacentHTML("beforeend", "<tr"+(t.id===editIdx?' class="fila-edit"':'')+"><td>"+((t.conductor==="Rafael" ? t.fechaEntrega : true) ? "<div style='white-space:nowrap'><small>"+(t.conductor==="Rafael"?"Entregado:":"Recibido:")+"</small> <b>"+(t.fechaEntrega ? fechaHora(t.fechaEntrega, t.horaEntrega) : "—")+"</b></div><div style='white-space:nowrap'><small>Devuelto:</small> <b>"+fechaHora(t.fecha, t.horaDevolucion)+"</b></div>" : fechaTxt(t.fecha))+"</td><td>"+t.conductor+"</td><td>"+millas(t.ini)+"</td><td>"+millas(t.fin)+"</td><td>"+millas(c.mi)+"</td><td>"+dinero(c.valor)+(t.conductor==="Rafael" ? " <small>(" + (t.manual ? "ajustado a mano" : dinero(tarifaTurno(t)) + "/mi") + ")</small>" : "")+"</td><td>"+dinero(c.diesel)+"</td><td>"+dinero(c.fondo)+"</td><td>"+dinero(c.parte)+"</td><td>"+pagadoCel+"</td><td>"+saldoCel+"</td><td>"+accionCel+"</td></tr>");
   });
   aFondo.textContent = dinero(aF);
   aFondoDet.textContent = "Por " + millas(millasMes) + " millas de todos los turnos desde el " + fechaTxt(INICIO);
@@ -380,7 +403,13 @@ function pintarTablas(){
   aCuota.textContent = dinero(r2(aC)) + " de " + dinero(CUOTA_MES);
   aCuotaDet.textContent = "Faltan " + dinero(Math.max(0, CUOTA_MES - aC)) + " · Rafael aportó " + dinero(r2(aporteR));
   aBarra.style.width = Math.min(100, aC/CUOTA_MES*100).toFixed(1) + "%";
-  aLimpia.textContent = dinero(r2(aL));
+  aLimpia.textContent = dinero(r2(apJ));
+  document.getElementById("aLimpiaDet").textContent = "Diésel + fondo de desgaste de " + millas(miJ) + " millas tuyas";
+  const nJ = netoJeison();
+  document.getElementById("jYaAporte").textContent = dinero(r2(pagJ));
+  document.getElementById("jPend").textContent = dinero(nJ > 0 ? nJ : 0);
+  document.getElementById("jFavor").textContent = dinero(nJ < 0 ? -nJ : 0);
+  document.getElementById("jMillasJ").textContent = millas(miJ) + " mi";
 
   pintarMeta();
 }
@@ -388,13 +417,13 @@ function pintarTablas(){
 let marcando = false;
 async function marcarPagado(i){
   const t = turnos[i];
-  if (!t || t.conductor !== "Rafael") return;
+  if (!t) return;
   if (saldo(t) <= 0 || marcando) return; // ya está saldado o hay un clic en curso
   marcando = true;
   try {
     const d = await api("PATCH", "/admin/turnos/" + t.id, {marcar_pagado: true});
     aplicarEstado(d);
-    mostrarMsg(msgForm, "Turno de Rafael marcado como pagado.", false);
+    mostrarMsg(msgForm, t.conductor === "Rafael" ? "Turno de Rafael marcado como pagado." : "Tu turno quedó marcado como aportado.", false);
   } catch (e) { mostrarMsg(msgForm, e.mensaje, true); }
   finally { marcando = false; }
 }
@@ -526,14 +555,16 @@ function editarTurno(i){
   document.getElementById("eHoraDevolucion").value = t.horaDevolucion || "";
   eVal.value = calc(t).valor.toFixed(2);
   const esR = t.conductor === "Rafael";
-  eLblVal.textContent = esR ? "Valor cobrado a Rafael ($)" : "Valor ganado ese día en Lyft ($)";
-  eCajaPagado.classList.toggle("oculto", !esR);
-  document.getElementById("eCajaFechaEntrega").classList.toggle("oculto", !esR);
-  document.getElementById("eLblFecha").textContent = esR ? "Fecha de devolución" : "Fecha";
-  document.getElementById("eFechaEntrega").value = esR ? (t.fechaEntrega || "") : "";
+  eLblVal.textContent = esR ? "Valor cobrado a Rafael ($)" : "Total a aportar al carro ($)";
+  document.getElementById("eLblPagado").textContent = esR ? "Pagado por Rafael ($)" : "Cuánto aportaste al carro ($)";
+  document.getElementById("eLblFechaEntrega").textContent = esR ? "Fecha de entrega" : "Fecha de recibido";
+  document.getElementById("eLblHoraEntrega").textContent = esR ? "Hora de entrega" : "Hora de recibido";
+  document.getElementById("eCajaFechaEntrega").classList.remove("oculto");
+  document.getElementById("eLblFecha").textContent = "Fecha de devolución";
+  document.getElementById("eFechaEntrega").value = t.fechaEntrega || "";
   eCajaCuota.classList.toggle("oculto", esR);
-  if (esR) ePagado.value = (t.pagado || 0).toFixed(2);
-  else eCuota.value = Number(t.cuota).toFixed(2);
+  ePagado.value = (t.pagado || 0).toFixed(2);
+  if (!esR) eCuota.value = Number(t.cuota).toFixed(2);
   eNota.textContent = esR ? "Si cambias las millas y dejas el valor igual al cálculo automático, el cobro sigue la tarifa por milla actual." : "";
   eMsg.textContent = "";
   cajaEditar.classList.remove("oculto");
@@ -571,11 +602,14 @@ async function guardarEdicion(){
   } else {
     t.valor = r2(val);
     t.cuota = +eCuota.value;
+    const pj = +ePagado.value;
+    t.pagado = isNaN(pj) || pj < 0 ? 0 : r2(pj);
   }
   const cambios = {fecha: t.fecha, millas_inicio: t.ini, millas_fin: t.fin, valor_dia: t.valor};
   cambios.hora_entrega = document.getElementById("eHoraEntrega").value ? document.getElementById("eHoraEntrega").value.slice(0,5) : null;
   cambios.hora_devolucion = document.getElementById("eHoraDevolucion").value ? document.getElementById("eHoraDevolucion").value.slice(0,5) : null;
-  if (t.conductor === "Rafael"){ cambios.valor_manual = !!t.manual; cambios.monto_pagado = t.pagado; const fe = document.getElementById("eFechaEntrega").value; if (fe && fe !== (t.fechaEntrega || "")) cambios.fecha_entrega = fe; }
+  { cambios.monto_pagado = t.pagado || 0; const fe = document.getElementById("eFechaEntrega").value; if (fe && fe !== (t.fechaEntrega || "")) cambios.fecha_entrega = fe; }
+  if (t.conductor === "Rafael"){ cambios.valor_manual = !!t.manual; }
   else cambios.cuota_diaria = t.cuota;
   try {
     const d = await api("PATCH", "/admin/turnos/" + t.id, cambios);
@@ -660,8 +694,7 @@ function mensajeTurnoRafael(d, t){
 async function guardar(){
   if (guardandoAhora) return; // doble clic
   const t = leerForm();
-  if (fIni.value === "" || fFin.value === "" || (fVal.value === "" && t.conductor !== "Jeison")){ mostrarMsg(msgForm, t.conductor === "Jeison" ? "Completa las millas de inicio y las millas de fin antes de guardar." : "Completa las millas de inicio, las millas de fin y el valor antes de guardar.", true); msgForm.scrollIntoView({behavior:"smooth", block:"center"}); return; }
-  if (t.conductor === "Jeison" && fVal.value === "") t.valor = 0;
+  if (fIni.value === "" || fFin.value === "" || fVal.value === ""){ mostrarMsg(msgForm, "Completa las millas de inicio, las millas de fin y el valor antes de guardar.", true); msgForm.scrollIntoView({behavior:"smooth", block:"center"}); return; }
   if (!t.fecha || isNaN(t.ini) || isNaN(t.fin) || t.ini < 0 || t.fin < t.ini || isNaN(t.valor) || t.valor < 0){ mostrarMsg(msgForm, "Revisa los datos antes de guardar.", true); msgForm.scrollIntoView({behavior:"smooth", block:"center"}); return; }
   if (t.conductor === "Jeison" && carroConRafael()){ mostrarMsg(msgForm, mensajeBloqueoRafael(), true); return; }
   const conflicto = buscarConflicto(t, -1);
@@ -671,7 +704,9 @@ async function guardar(){
   try {
     const cuerpo = {fecha: t.fecha, conductor: t.conductor, millas_inicio: t.ini, millas_fin: t.fin, valor_dia: t.valor, cuota_diaria: t.cuota};
     { const he = document.getElementById("fHoraEntrega").value, hd = document.getElementById("fHoraDevolucion").value; if (he) cuerpo.hora_entrega = he.slice(0,5); if (hd) cuerpo.hora_devolucion = hd.slice(0,5); }
-    if (t.conductor === "Rafael"){ cuerpo.valor_manual = !!t.manual; cuerpo.monto_pagado = t.pagado || 0; const feNueva = document.getElementById("fFechaEntrega").value; if (feNueva) cuerpo.fecha_entrega = feNueva; else if (configGuardada && configGuardada.entrega_rafael_fecha) cuerpo.fecha_entrega = configGuardada.entrega_rafael_fecha; }
+    cuerpo.monto_pagado = t.pagado || 0;
+    if (t.conductor === "Rafael"){ cuerpo.valor_manual = !!t.manual; const feNueva = document.getElementById("fFechaEntrega").value; if (feNueva) cuerpo.fecha_entrega = feNueva; else if (configGuardada && configGuardada.entrega_rafael_fecha) cuerpo.fecha_entrega = configGuardada.entrega_rafael_fecha; }
+    else { const fr = document.getElementById("fFechaEntrega").value; if (fr) cuerpo.fecha_entrega = fr; }
     const d = await api("POST", "/admin/turnos", cuerpo);
     formularioTocado = false;
     aplicarEstado(d);
@@ -696,9 +731,9 @@ async function eliminarTurno(i){
   } catch (e) { mostrarMsg(msgForm, e.mensaje, true); }
 }
 fCond.addEventListener("change", () => { cambioConductor(); previo(); });
-fVal.addEventListener("input", () => { if (fCond.value === "Rafael") valorRafaelAjustado = true; else valorJeisonGuardado = +fVal.value; previo(); });
+fVal.addEventListener("input", () => { if (fCond.value === "Rafael") valorRafaelAjustado = true; else valorJeisonAjustado = true; previo(); });
 fPagado.addEventListener("input", previo);
-["fIni","fFin"].forEach(id => document.getElementById(id).addEventListener("input", () => { if (fCond.value === "Rafael" && !valorRafaelAjustado) autoValorRafael(); previo(); }));
+["fIni","fFin"].forEach(id => document.getElementById(id).addEventListener("input", () => { if (fCond.value === "Rafael" && !valorRafaelAjustado) autoValorRafael(); if (fCond.value === "Jeison" && !valorJeisonAjustado) aporteJeisonAuto(); previo(); }));
 // Nada se guarda al escribir: solo con los botones "Guardar ajustes" y "Guardar entrega".
 let configGuardada = null;
 function ajustesCambiados(){
@@ -760,8 +795,11 @@ function pintarCarroConRafael(){
 const hoyLocal = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
 let ultimasMillasCarro = null;
 function prepararFormularioTurno(activo){
-  document.getElementById("cajaFechaEntrega").classList.toggle("oculto", !activo);
-  document.getElementById("lblFecha").textContent = activo ? "Fecha de cierre" : "Fecha";
+  document.getElementById("cajaFechaEntrega").classList.remove("oculto");
+  document.getElementById("lblFechaEntrega").textContent = activo ? "Fecha de entrega" : "Fecha de recibido";
+  document.getElementById("lblHoraEntrega").textContent = activo ? "Hora de entrega" : "Hora de recibido";
+  document.getElementById("fFechaEntrega").readOnly = !!activo;
+  document.getElementById("lblFecha").textContent = "Fecha de devolución";
   if (formularioTocado) return;
   fFecha.value = hoyLocal();
   fFin.value = "";
@@ -777,8 +815,11 @@ function prepararFormularioTurno(activo){
     fCond.value = "Jeison"; cambioConductor();
     if (ultimasMillasCarro !== null) fIni.value = ultimasMillasCarro;
     const ult = turnos.length ? turnos.slice().sort((a,b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id))[turnos.length - 1] : null;
-    document.getElementById("fHoraEntrega").value = ult && ult.horaDevolucion ? ult.horaDevolucion : "";
-    fVal.value = "";
+    document.getElementById("fHoraEntrega").value = ult && ult.horaDevolucion ? ult.horaDevolucion : (configGuardada && configGuardada.entrega_rafael_hora ? String(configGuardada.entrega_rafael_hora).slice(0,5) : "");
+    document.getElementById("fFechaEntrega").value = ult ? ult.fecha : (configGuardada && configGuardada.entrega_rafael_fecha ? configGuardada.entrega_rafael_fecha : "");
+    valorJeisonAjustado = false;
+    fPagado.value = "0";
+    aporteJeisonAuto();
   }
   previo();
 }

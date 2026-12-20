@@ -177,7 +177,7 @@ function limpiar(d){
   if (d.entrega_actual && typeof d.entrega_actual === "object" && num(d.entrega_actual.millas))
     e = {fecha: typeof d.entrega_actual.fecha === "string" ? d.entrega_actual.fecha : "", hora: typeof d.entrega_actual.hora === "string" ? d.entrega_actual.hora : "", millas: d.entrega_actual.millas};
   const tar = num(d.tarifa_milla) && d.tarifa_milla >= 0 ? d.tarifa_milla : null;
-  return {ultimo_turno: u, pendientes: p, entrega_actual: e, tarifa_milla: tar, carro_con_rafael: d.carro_con_rafael === true};
+  return {ultimo_turno: u, pendientes: p, entrega_actual: e, tarifa_milla: tar, carro_con_rafael: d.carro_con_rafael === true, saldo_debiendo: num(d.saldo_debiendo) ? d.saldo_debiendo : 0, saldo_a_favor: num(d.saldo_a_favor) ? d.saldo_a_favor : 0};
 }
 
 let cargando = false;
@@ -204,8 +204,10 @@ async function cargar(){
 function pintar(){
   const d = datosActuales;
   const pend = d.pendientes;
-  const total = Math.round(pend.reduce((a,x)=>a + x.saldo, 0) * 100) / 100;
+  const total = num(d.saldo_debiendo) ? d.saldo_debiendo : 0;
   rSaldo.textContent = dinero(total);
+  const favor = num(d.saldo_a_favor) ? d.saldo_a_favor : 0;
+  document.getElementById("rFavor").textContent = dinero(favor);
   if (total <= 0){
     rSaldoDet.textContent = "Al día — no tienes saldo pendiente";
     rSaldo.className = "v saldo-grande ok";
@@ -272,7 +274,12 @@ function precalcular(){
   cCobroDet.textContent = millas(mi) + " millas × " + dinero(r2c(DIESEL_MILLA)) + " por milla";
   cPrev.textContent = dinero(fondo);
   document.getElementById("cPrevDet").textContent = millas(mi) + " millas × " + dinero(DESGASTE_MILLA) + " por milla";
-  cTotal.textContent = dinero(r2c(diesel + fondo));
+  const totalAp = r2c(diesel + fondo);
+  const favorAp = num(d.saldo_a_favor) ? d.saldo_a_favor : 0;
+  if (favorAp > 0){
+    cTotal.textContent = dinero(Math.max(0, r2c(totalAp - favorAp)));
+    cNota.textContent = "Total a aportar " + dinero(totalAp) + " menos tu saldo a favor de " + dinero(favorAp) + ".";
+  } else cTotal.textContent = dinero(totalAp);
 }
 cFin.addEventListener("input", precalcular);
 
