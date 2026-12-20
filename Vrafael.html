@@ -70,13 +70,18 @@
   <div class="card">
     <h2>Mi saldo con el carro <span class="solo-lectura">Solo lectura</span></h2>
     <div class="grid">
-      <div class="dato" style="background:var(--blue-soft)"><div class="t">Cuánto debes pagar ahora (saldo pendiente)</div><div class="v saldo-grande" id="rSaldo">$0.00</div><div class="s" id="rSaldoDet"></div></div>
+      <div class="dato" style="background:var(--blue-soft)"><div class="t">Saldo debiendo</div><div class="v saldo-grande" id="rSaldo">$0.00</div><div class="s" id="rSaldoDet"></div></div>
+      <div class="dato"><div class="t">Saldo a favor</div><div class="v saldo-grande ok" id="rFavor">$0.00</div><div class="s" id="rFavorDet"></div></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
       <div class="dato"><div class="t">Último turno registrado</div><div class="v" id="rUltFecha" style="font-size:1.2rem">—</div><div class="s" id="rUltDet"></div></div>
     </div>
   </div>
 
   <div class="card">
     <h2>Calcular cuánto debes pagar al entregar el carro</h2>
+    <div class="nota oculto" id="avisoAsignacion" style="font-size:1rem;margin-top:10px">En este momento no tienes el carro asignado.</div>
+    <div id="cuerpoCalc">
     <div class="grid">
       <div><div class="t" style="font-size:.9rem;color:var(--muted);margin-bottom:4px">Te entregaron el carro en:</div><div class="fijo" id="cEntrega">—</div></div>
       <div><label for="cFin">Millas actuales al entregar el carro</label><input type="number" step="0.1" min="0" id="cFin" placeholder="Ej. 30520" inputmode="decimal"></div>
@@ -89,6 +94,7 @@
     </div>
     <div class="nota" id="cNota"></div>
     <div class="nota">Cálculo solo de referencia para saber cuánto retirar y pagar. No guarda ni modifica ningún registro.</div>
+    </div>
   </div>
 
   <div class="card">
@@ -169,9 +175,9 @@ function limpiar(d){
     .map(x => ({fecha: x.fecha, fecha_entrega: typeof x.fecha_entrega === "string" ? x.fecha_entrega : "", hora_entrega: typeof x.hora_entrega === "string" ? x.hora_entrega : "", hora_devolucion: typeof x.hora_devolucion === "string" ? x.hora_devolucion : "", ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini, saldo: x.saldo})) : [];
   let e = null;
   if (d.entrega_actual && typeof d.entrega_actual === "object" && num(d.entrega_actual.millas))
-    e = {fecha: typeof d.entrega_actual.fecha === "string" ? d.entrega_actual.fecha : "", millas: d.entrega_actual.millas};
+    e = {fecha: typeof d.entrega_actual.fecha === "string" ? d.entrega_actual.fecha : "", hora: typeof d.entrega_actual.hora === "string" ? d.entrega_actual.hora : "", millas: d.entrega_actual.millas};
   const tar = num(d.tarifa_milla) && d.tarifa_milla >= 0 ? d.tarifa_milla : null;
-  return {ultimo_turno: u, pendientes: p, entrega_actual: e, tarifa_milla: tar};
+  return {ultimo_turno: u, pendientes: p, entrega_actual: e, tarifa_milla: tar, carro_con_rafael: d.carro_con_rafael === true, saldo_debiendo: num(d.saldo_debiendo) ? d.saldo_debiendo : 0, saldo_a_favor: num(d.saldo_a_favor) ? d.saldo_a_favor : 0};
 }
 
 let cargando = false;
@@ -198,8 +204,11 @@ async function cargar(){
 function pintar(){
   const d = datosActuales;
   const pend = d.pendientes;
-  const total = Math.round(pend.reduce((a,x)=>a + x.saldo, 0) * 100) / 100;
+  const total = num(d.saldo_debiendo) ? d.saldo_debiendo : 0;
   rSaldo.textContent = dinero(total);
+  const favor = num(d.saldo_a_favor) ? d.saldo_a_favor : 0;
+  document.getElementById("rFavor").textContent = dinero(favor);
+  document.getElementById("rFavorDet").textContent = favor > 0 ? "Se descuenta de tu próximo pago" : "";
   if (total <= 0){
     rSaldoDet.textContent = "Al día — no tienes saldo pendiente";
     rSaldo.className = "v saldo-grande ok";
@@ -227,10 +236,16 @@ function pintar(){
     });
   }
   precalcular();
+  revisarAsignacion();
 }
 
 // Precálculo de referencia: no guarda nada
 let datosActuales = VACIO;
+function revisarAsignacion(){
+  const conR = datosActuales.carro_con_rafael === true;
+  document.getElementById("cuerpoCalc").classList.toggle("oculto", !conR);
+  document.getElementById("avisoAsignacion").classList.toggle("oculto", conR);
+}
 function precalcular(){
   const d = datosActuales;
   const e = d.entrega_actual;
@@ -238,7 +253,7 @@ function precalcular(){
   cEntrega.innerHTML = "";
   if (e){
     cEntrega.appendChild(document.createTextNode(millas(e.millas) + " millas"));
-    if (e.fecha){ const sm = document.createElement("small"); sm.textContent = "Entrega del " + fechaTxt(e.fecha); cEntrega.appendChild(sm); }
+    if (e.fecha){ const sm = document.createElement("small"); sm.textContent = fechaTxt(e.fecha) + (hora12(e.hora) ? " · " + hora12(e.hora) : ""); cEntrega.appendChild(sm); }
   } else cEntrega.textContent = "Todavía no hay millas de entrega registradas.";
   const limpiarRes = () => { cMi.textContent = "—"; cCobro.textContent = "—"; cCobroDet.textContent = ""; cPrev.textContent = dinero(previo); cTotal.textContent = "—"; };
   limpiarRes();
@@ -254,7 +269,19 @@ function precalcular(){
   cCobro.textContent = dinero(cobro);
   cCobroDet.textContent = millas(mi) + " millas × " + dinero(d.tarifa_milla) + " por milla";
   cPrev.textContent = dinero(previo);
-  cTotal.textContent = dinero(Math.round((cobro + previo) * 100) / 100);
+  const favorCalc = num(d.saldo_a_favor) ? d.saldo_a_favor : 0;
+  const deuda = num(d.saldo_debiendo) ? d.saldo_debiendo : 0;
+  const etqPrev = cPrev.parentElement.querySelector(".t");
+  etqPrev.textContent = favorCalc > 0 ? "Saldo a favor" : "Saldo pendiente anterior";
+  if (favorCalc > 0){
+    cPrev.textContent = "− " + dinero(favorCalc);
+    cTotal.textContent = dinero(Math.max(0, Math.round((cobro - favorCalc) * 100) / 100));
+    const resto = Math.round((favorCalc - cobro) * 100) / 100;
+    cNota.textContent = "Valor estimado del turno: " + dinero(cobro) + " · Menos saldo a favor: " + dinero(favorCalc) + " · Neto a entregar: " + dinero(Math.max(0, Math.round((cobro - favorCalc) * 100) / 100)) + (resto > 0 ? " · Te queda saldo a favor: " + dinero(resto) : "");
+  } else {
+    cPrev.textContent = dinero(deuda);
+    cTotal.textContent = dinero(Math.round((cobro + deuda) * 100) / 100);
+  }
 }
 cFin.addEventListener("input", precalcular);
 

@@ -144,7 +144,7 @@
         <div><label for="fFin">Millas de fin</label><input type="number" step="0.1" id="fFin" value="30200"></div>
         <div id="cajaPagado" class="oculto"><label for="fPagado">Pagado por Rafael ($)</label><input type="number" step="0.01" min="0" id="fPagado" value="0">
           <div class="nota" id="notaPagado"></div></div>
-        <div style="align-self:end"><div class="nota" id="notaVal"></div></div>
+        <div style="align-self:end"><div class="nota" id="notaVal"></div><div class="nota" id="notaFavor" style="font-weight:600;color:var(--green)"></div></div>
       </div>
       <div class="fila-botones">
         <button class="btn" id="btnGuardar" onclick="guardar()">Guardar turno</button>
@@ -207,7 +207,8 @@
         <div class="dato rafael-card"><div class="t">Cuánto va produciendo Rafael</div><div class="v" id="rProd">$0.00</div><div class="s" id="rProdDet"></div>
           <div class="mini">
             <div><div class="mt">Ya te pagó</div><div class="mv ok" id="rYaPago">$0.00</div></div>
-            <div><div class="mt">Tiene pendiente</div><div class="mv pend" id="rPend">$0.00</div></div>
+            <div><div class="mt">Saldo debiendo</div><div class="mv pend" id="rPend">$0.00</div></div>
+            <div><div class="mt">Saldo a favor</div><div class="mv ok" id="rFavor">$0.00</div></div>
             <div><div class="mt">Aportó a la cuota</div><div class="mv" id="rAporte">$0.00</div></div>
             <div><div class="mt">Millas de Rafael</div><div class="mv" id="rMillasJ">0</div></div>
           </div>
@@ -255,6 +256,7 @@ const fechaHora = (f, h) => fechaTxt(f) + (h ? " " + hora12(h) : "");
 const fechaTxt = f => { if(!f) return ""; const [a,m,d]=f.split("-"); return d+"/"+m+"/"+a; };
 
 let turnos = [];
+let saldoAFavorR = 0, saldoDebiendoR = 0;
 let conductorAnterior = "Jeison";
 let valorJeisonGuardado = 400;
 let valorRafaelAjustado = false;
@@ -326,6 +328,10 @@ function previo(){
   notaVal.textContent = t.conductor === "Rafael"
     ? (t.manual ? "Valor ajustado a mano. El cálculo automático sería " + dinero(r2(c.mi * precio())) + "." : "Calculado solo: " + millas(c.mi) + " millas × " + dinero(precio()) + " = " + dinero(r2(c.mi * precio())) + ". Puedes ajustarlo si quieres.")
     : "";
+  const nf = document.getElementById("notaFavor");
+  if (t.conductor === "Rafael" && saldoAFavorR > 0 && !isNaN(c.valor)) {
+    nf.textContent = "Saldo a favor previo: " + dinero(r2(saldoAFavorR)) + " · Neto a cobrar hoy: " + dinero(Math.max(0, r2(c.valor - saldoAFavorR)));
+  } else nf.textContent = "";
   if (t.conductor === "Rafael")
     notaPagado.textContent = "Saldo pendiente de este turno: " + dinero(Math.max(0, r2(c.valor - (t.pagado || 0)))) + ". Déjalo en 0 si todavía no te ha pagado.";
   resumenTurno.textContent = t.conductor + " · " + millas(t.ini) + " a " + millas(t.fin) + " millas = " + millas(c.mi) + " millas · valor del día " + dinero(c.valor);
@@ -364,7 +370,8 @@ function pintarTablas(){
   rProd.textContent = dinero(r2(prodR));
   rProdDet.textContent = "Suma de todos sus turnos, " + (nR === 1 ? "1 turno" : nR + " turnos");
   rYaPago.textContent = dinero(r2(pagadoR));
-  rPend.textContent = dinero(r2(pendR));
+  rPend.textContent = dinero(r2(saldoDebiendoR));
+  document.getElementById("rFavor").textContent = dinero(r2(saldoAFavorR));
   rAporte.textContent = dinero(r2(aporteR));
   rMillasJ.textContent = millas(miR) + " mi";
   aCuota.textContent = dinero(r2(aC)) + " de " + dinero(CUOTA_MES);
@@ -446,6 +453,7 @@ function aplicarEstado(d){
       document.getElementById("enHora").value = c.entrega_rafael_hora ? String(c.entrega_rafael_hora).slice(0,5) : "";
     }
     configGuardada = c;
+    if (d.saldo_a_favor !== undefined) { saldoAFavorR = Number(d.saldo_a_favor) || 0; saldoDebiendoR = Number(d.saldo_debiendo) || 0; }
     if (d.ultimas_millas_carro !== undefined) ultimasMillasCarro = d.ultimas_millas_carro === null ? null : Number(d.ultimas_millas_carro);
     marcarPendientes();
   }
