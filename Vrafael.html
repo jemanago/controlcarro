@@ -95,7 +95,7 @@
     <h2>Detalle de saldo pendiente</h2>
     <div class="scroll">
     <table id="tablaR">
-      <thead><tr><th>Fecha</th><th>Recibiste el carro (mi)</th><th>Finalizaste el carro (mi)</th><th>Millas recorridas</th><th>Saldo pendiente</th></tr></thead>
+      <thead><tr><th>Fecha recibido</th><th>Fecha devuelto</th><th>Millas de entrega</th><th>Saldo pendiente</th></tr></thead>
       <tbody></tbody>
     </table>
     </div>
@@ -164,7 +164,7 @@ function limpiar(d){
     if (typeof x.fecha === "string" && num(x.ini) && num(x.fin)) u = {fecha: x.fecha, ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini};
   }
   const p = Array.isArray(d.pendientes) ? d.pendientes.filter(x => x && typeof x.fecha === "string" && num(x.ini) && num(x.fin) && num(x.saldo) && x.saldo > 0)
-    .map(x => ({fecha: x.fecha, ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini, saldo: x.saldo})) : [];
+    .map(x => ({fecha: x.fecha, fecha_entrega: typeof x.fecha_entrega === "string" ? x.fecha_entrega : "", ini: x.ini, fin: x.fin, mi: num(x.mi) ? x.mi : x.fin - x.ini, saldo: x.saldo})) : [];
   let e = null;
   if (d.entrega_actual && typeof d.entrega_actual === "object" && num(d.entrega_actual.millas))
     e = {fecha: typeof d.entrega_actual.fecha === "string" ? d.entrega_actual.fecha : "", millas: d.entrega_actual.millas};
@@ -216,11 +216,11 @@ function pintar(){
   }
   const tb = document.querySelector("#tablaR tbody"); tb.innerHTML = "";
   if (pend.length === 0){
-    tb.innerHTML = "<tr><td colspan='5' style='text-align:left;color:var(--muted)'>No tienes saldos pendientes.</td></tr>";
+    tb.innerHTML = "<tr><td colspan='4' style='text-align:left;color:var(--muted)'>No tienes saldos pendientes.</td></tr>";
   } else {
     pend.forEach(x=>{
       const tr = document.createElement("tr");
-      [fechaTxt(x.fecha), millas(x.ini), millas(x.fin), millas(x.mi), dinero(x.saldo)].forEach(v=>{ const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
+      [x.fecha_entrega ? fechaTxt(x.fecha_entrega) : "—", fechaTxt(x.fecha), millas(x.fin), dinero(x.saldo)].forEach(v=>{ const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
       tb.appendChild(tr);
     });
   }

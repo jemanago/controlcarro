@@ -175,7 +175,8 @@
     <div class="card editando oculto" id="cajaEditar">
       <h2 id="eTit">Editar turno</h2>
       <div class="grid g3">
-        <div><label for="eFecha">Fecha</label><input type="date" id="eFecha"></div>
+        <div id="eCajaFechaEntrega" class="oculto"><label for="eFechaEntrega">Fecha de entrega</label><input type="date" id="eFechaEntrega"></div>
+        <div><label for="eFecha" id="eLblFecha">Fecha</label><input type="date" id="eFecha"></div>
         <div><label for="eIni">Millas de inicio</label><input type="number" step="0.1" id="eIni"></div>
         <div><label for="eFin">Millas de fin</label><input type="number" step="0.1" id="eFin"></div>
         <div><label for="eVal" id="eLblVal">Valor del día ($)</label><input type="number" step="0.01" min="0" id="eVal"></div>
@@ -348,7 +349,7 @@ function pintarTablas(){
       accionCel = s > 0 ? '<button type="button" class="btn-mini" onclick="marcarPagado(' + i + ')">Marcar pagado</button>' : "";
     }
     accionCel = '<span class="acciones">' + accionCel + '<button type="button" class="btn-edit" onclick="editarTurno(' + i + ')">Editar</button><button type="button" class="btn-del" onclick="eliminarTurno(' + i + ')">Eliminar</button></span>';
-    tb.insertAdjacentHTML("beforeend", "<tr"+(t.id===editIdx?' class="fila-edit"':'')+"><td>"+(t.fechaEntrega && t.fechaEntrega !== t.fecha ? fechaCorta(t.fechaEntrega) + " → " + fechaCorta(t.fecha) : fechaTxt(t.fecha))+"</td><td>"+t.conductor+"</td><td>"+millas(t.ini)+"</td><td>"+millas(t.fin)+"</td><td>"+millas(c.mi)+"</td><td>"+dinero(c.valor)+(t.conductor==="Rafael" ? " <small>(" + (t.manual ? "ajustado a mano" : dinero(tarifaTurno(t)) + "/mi") + ")</small>" : "")+"</td><td>"+dinero(c.diesel)+"</td><td>"+dinero(c.fondo)+"</td><td>"+dinero(c.parte)+"</td><td>"+(t.conductor==="Jeison"?dinero(c.limpia):"—")+"</td><td>"+pagadoCel+"</td><td>"+saldoCel+"</td><td>"+accionCel+"</td></tr>");
+    tb.insertAdjacentHTML("beforeend", "<tr"+(t.id===editIdx?' class="fila-edit"':'')+"><td>"+(t.conductor==="Rafael" && t.fechaEntrega ? "<div style='white-space:nowrap'><small>Entregado:</small> <b>"+fechaTxt(t.fechaEntrega)+"</b></div><div style='white-space:nowrap'><small>Devuelto:</small> <b>"+fechaTxt(t.fecha)+"</b></div>" : fechaTxt(t.fecha))+"</td><td>"+t.conductor+"</td><td>"+millas(t.ini)+"</td><td>"+millas(t.fin)+"</td><td>"+millas(c.mi)+"</td><td>"+dinero(c.valor)+(t.conductor==="Rafael" ? " <small>(" + (t.manual ? "ajustado a mano" : dinero(tarifaTurno(t)) + "/mi") + ")</small>" : "")+"</td><td>"+dinero(c.diesel)+"</td><td>"+dinero(c.fondo)+"</td><td>"+dinero(c.parte)+"</td><td>"+(t.conductor==="Jeison"?dinero(c.limpia):"—")+"</td><td>"+pagadoCel+"</td><td>"+saldoCel+"</td><td>"+accionCel+"</td></tr>");
   });
   aFondo.textContent = dinero(aF);
   aFondoDet.textContent = "Por " + millas(millasMes) + " millas de todos los turnos desde el " + fechaTxt(INICIO);
@@ -505,6 +506,9 @@ function editarTurno(i){
   const esR = t.conductor === "Rafael";
   eLblVal.textContent = esR ? "Valor cobrado a Rafael ($)" : "Valor ganado ese día en Lyft ($)";
   eCajaPagado.classList.toggle("oculto", !esR);
+  document.getElementById("eCajaFechaEntrega").classList.toggle("oculto", !esR);
+  document.getElementById("eLblFecha").textContent = esR ? "Fecha de devolución" : "Fecha";
+  document.getElementById("eFechaEntrega").value = esR ? (t.fechaEntrega || "") : "";
   eCajaCuota.classList.toggle("oculto", esR);
   if (esR) ePagado.value = (t.pagado || 0).toFixed(2);
   else eCuota.value = Number(t.cuota).toFixed(2);
@@ -547,7 +551,7 @@ async function guardarEdicion(){
     t.cuota = +eCuota.value;
   }
   const cambios = {fecha: t.fecha, millas_inicio: t.ini, millas_fin: t.fin, valor_dia: t.valor};
-  if (t.conductor === "Rafael"){ cambios.valor_manual = !!t.manual; cambios.monto_pagado = t.pagado; }
+  if (t.conductor === "Rafael"){ cambios.valor_manual = !!t.manual; cambios.monto_pagado = t.pagado; const fe = document.getElementById("eFechaEntrega").value; if (fe && fe !== (t.fechaEntrega || "")) cambios.fecha_entrega = fe; }
   else cambios.cuota_diaria = t.cuota;
   try {
     const d = await api("PATCH", "/admin/turnos/" + t.id, cambios);
@@ -641,7 +645,7 @@ async function guardar(){
   btnGuardar.disabled = true;
   try {
     const cuerpo = {fecha: t.fecha, conductor: t.conductor, millas_inicio: t.ini, millas_fin: t.fin, valor_dia: t.valor, cuota_diaria: t.cuota};
-    if (t.conductor === "Rafael"){ cuerpo.valor_manual = !!t.manual; cuerpo.monto_pagado = t.pagado || 0; if (carroConRafael() && document.getElementById("fFechaEntrega").value) cuerpo.fecha_entrega = document.getElementById("fFechaEntrega").value; }
+    if (t.conductor === "Rafael"){ cuerpo.valor_manual = !!t.manual; cuerpo.monto_pagado = t.pagado || 0; const feNueva = document.getElementById("fFechaEntrega").value; if (feNueva) cuerpo.fecha_entrega = feNueva; else if (configGuardada && configGuardada.entrega_rafael_fecha) cuerpo.fecha_entrega = configGuardada.entrega_rafael_fecha; }
     const d = await api("POST", "/admin/turnos", cuerpo);
     formularioTocado = false;
     aplicarEstado(d);
