@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de Jeison – control del carro</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--txt:#1f2933;--muted:#5f6b76;--blue:#2563eb;--blue-soft:#eaf1ff;--green:#15803d;--green-soft:#ecf8f0;--amber:#b45309;--amber-soft:#fff6e8;--violet:#6d28d9;--violet-soft:#f3efff;--red:#b91c1c;--red-soft:#fdeeee}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+  header h1{font-size:1.5rem;margin:0 0 4px}
+  .aviso{display:inline-block;font-size:.82rem;color:var(--muted);background:#eef0f3;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:6px}
+  .selector{display:flex;gap:8px;margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;width:fit-content;max-width:100%;flex-wrap:wrap}
+  .selector button{border:0;background:transparent;padding:10px 16px;border-radius:9px;font-size:1rem;cursor:pointer;color:var(--muted)}
+  .selector button.activo{background:var(--blue);color:#fff;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:1.15rem;margin:0 0 12px}
+  .card h3{font-size:1rem;margin:0 0 10px;color:var(--muted);font-weight:600}
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:760px){.g3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:440px){.g4,.g3,.g2{grid-template-columns:1fr}}
+  label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:10px;border:1px solid #cfd5dc;border-radius:9px;font-size:1rem;background:#f3f8ff;color:var(--txt)}
+  .dato{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fafbfc}
+  .dato .t{font-size:.88rem;color:var(--muted)}
+  .dato .v{font-size:1.55rem;font-weight:700;margin-top:4px}
+  .dato .s{font-size:.8rem;color:var(--muted);margin-top:2px}
+  .diesel{background:var(--amber-soft)} .fondo{background:var(--blue-soft)} .cuota{background:var(--violet-soft)} .limpia{background:var(--green-soft)}
+  .limpia .v{color:var(--green)}
+  .rafael-card{background:#fbf9ff}
+  .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .mini div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+  .mini .mt{font-size:.78rem;color:var(--muted)}
+  .mini .mv{font-size:1.1rem;font-weight:700}
+  .pend{color:var(--red)} .ok{color:var(--green)}
+  .rapidos{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}
+  .rapidos span{font-size:.78rem;color:var(--muted)}
+  .rapido{border:1px solid #cfd5dc;background:#fff;color:var(--muted);border-radius:999px;padding:3px 10px;font-size:.82rem;cursor:pointer}
+  .rapido.activo{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.84rem}
+  th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap} th{white-space:normal}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+  #tablaR th:nth-child(2),#tablaR td:nth-child(2),#tablaR th:nth-child(3),#tablaR td:nth-child(3){text-align:right}
+  th{color:var(--muted);font-weight:600;background:#fafbfc}
+  .scroll{overflow-x:auto}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:11px 18px;font-size:1rem;cursor:pointer;font-weight:600}
+  .btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  .btn-mini{background:#fff;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer;font-weight:600}
+  .fila-botones{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .nota{font-size:.85rem;color:var(--muted);margin-top:8px}
+  .barra{height:12px;background:#e9ecf0;border-radius:999px;overflow:hidden;margin-top:8px}
+  .barra div{height:100%;background:var(--violet)}
+  .oculto{display:none}
+  .estado-sync{display:inline-block;font-size:.82rem;border-radius:999px;padding:3px 10px;margin-top:6px;border:1px solid var(--line);background:#eef0f3;color:var(--muted)}
+  .estado-sync.ok{background:var(--green-soft);color:var(--green);border-color:#bfe3cb}
+  .estado-sync.guardando{background:var(--amber-soft);color:#92400e;border-color:#f3d3a1}
+  .estado-sync.error{background:var(--red-soft);color:var(--red);border-color:#f1c2c2}
+  .btn-salir{background:#fff;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer;margin-left:6px}
+  #acceso.oculto{display:none}
+  #acceso{position:fixed;inset:0;background:rgba(246,247,249,.97);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  #acceso .caja{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;max-width:420px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+  #acceso h2{margin:0 0 8px;font-size:1.2rem}
+  .fila-clave{display:flex;gap:8px;margin-top:12px}
+  button:disabled{opacity:.55;cursor:default}
+  .btn-del{background:#fff;color:var(--red);border:1px solid #e5b4b4;border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer;margin-left:4px}
+  .msg-error{color:#92400e;background:var(--amber-soft);border:1px solid #f3d3a1;border-radius:8px;padding:8px 10px;margin-top:8px}
+  .msg-ok{color:var(--green)}
+  .btn-edit{background:#fff;color:var(--blue);border:1px solid var(--blue);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer;font-weight:600;margin-left:4px}
+  .acciones{white-space:nowrap}
+  .editando{background:#fffbea}
+  tr.fila-edit td{background:#fffbea}
+  .frase{background:#fafbfc;border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;margin-top:12px}
+  .saldo-grande{font-size:2rem;font-weight:800}
+  .solo-lectura{display:inline-block;font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+  .estado-ok{display:inline-block;font-size:.78rem;color:var(--green);background:var(--green-soft);border-radius:999px;padding:2px 8px}
+  .estado-pend{display:inline-block;font-size:.78rem;color:var(--red);background:var(--red-soft);border-radius:999px;padding:2px 8px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="acceso">
+  <div class="caja">
+    <h2>Acceso al panel de Jeison</h2>
+    <div class="nota">Escribe tu clave de acceso. Solo se guarda en este navegador.</div>
+    <div class="fila-clave"><input type="password" id="claveAcceso" autocomplete="current-password" placeholder="Clave de acceso"><button class="btn" id="btnEntrar" onclick="entrar()">Entrar</button></div>
+    <div class="nota msg-error oculto" id="accesoMsg"></div>
+  </div>
+</div>
+<div class="wrap">
+  <header>
+    <h1>Panel de Jeison – control de millas y costos del carro</h1>
+    <span class="estado-sync" id="estadoSync">Conectando con Supabase…</span><button type="button" class="btn-salir" id="btnSalir" onclick="cerrarSesion()">Cerrar sesión / cambiar clave</button>
+    <div class="nota">Control desde el 19/12/2026</div>
+  </header>
+
+  <!-- ================= VISTA JEISON ================= -->
+  <section id="vistaJeison" class="oculto">
+    <div class="card">
+      <h2>Ajustes de Jeison</h2>
+      <div class="grid g3">
+        <div><label for="pPrecio">Precio por milla a Rafael ($)</label><input type="number" step="0.01" min="0" id="pPrecio" value="0.75">
+          <div class="rapidos"><span>Cambio rápido:</span><button type="button" class="rapido" data-precio="0.65" onclick="ponerPrecio(0.65)">$0.65</button><button type="button" class="rapido" data-precio="0.75" onclick="ponerPrecio(0.75)">$0.75</button></div></div>
+        <div><label for="pMeta">Mi meta diaria para vivir ($ por día)</label><input type="number" step="0.01" min="0" id="pMeta" value="130"></div>
+        <div><label for="fCuota">Parte de cuota diaria de Jeison</label>
+          <select id="fCuota">
+            <option value="54.24">$54.24 (Rafael: 500 millas por semana)</option>
+            <option value="59.76">$59.76 (Rafael: 400 millas por semana)</option>
+          </select></div>
+      </div>
+      <div class="fila-guardar" style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="btnGuardarAjustes" onclick="guardarAjustes()">Guardar ajustes</button><span class="nota" id="msgAjustes" role="status"></span></div>
+      <div class="nota">Los cambios se guardan solo cuando presionas "Guardar ajustes". Estos ajustes los cambia solo Jeison. El precio por milla define lo que se le cobra a Rafael, y tu meta diaria se compara con tu ganancia limpia en la tarjeta "Mi meta del día".</div>
+    </div>
+
+    <div class="card">
+      <h2>Entrega actual del carro a Rafael</h2>
+      <div class="grid g3">
+        <div><label for="enFecha">Fecha de entrega</label><input type="date" id="enFecha" value="2026-12-19"></div>
+        <div><label for="enMillas">Millas al entregar el carro a Rafael</label><input type="number" step="0.1" min="0" id="enMillas" value="0"></div>
+        <div style="align-self:end"><button type="button" class="btn" id="btnGuardarEntrega" onclick="guardarEntrega()">Guardar entrega</button></div>
+      </div>
+      <div class="nota" id="enNota" role="status" style="margin-top:8px"></div>
+      <div class="nota">Solo lo cambia Jeison. Rafael ve estas millas en su página, en "Te entregaron el carro en:", para calcular cuánto deberá pagar al devolver el carro.</div>
+    </div>
+
+    <div class="card">
+      <h2>Registrar turno del día</h2>
+      <div class="grid g3">
+        <div><label for="fFecha">Fecha</label><input type="date" id="fFecha" value="2026-12-19"></div>
+        <div><label for="fCond">Conductor</label>
+          <select id="fCond"><option>Jeison</option><option>Rafael</option></select></div>
+        <div><label for="fVal" id="lblVal">Valor ganado ese día en Lyft ($)</label><input type="number" step="0.01" min="0" id="fVal" value="400"></div>
+        <div><label for="fIni">Millas de inicio</label><input type="number" step="0.1" id="fIni" value="30000"></div>
+        <div><label for="fFin">Millas de fin</label><input type="number" step="0.1" id="fFin" value="30200"></div>
+        <div id="cajaPagado" class="oculto"><label for="fPagado">Pagado por Rafael ($)</label><input type="number" step="0.01" min="0" id="fPagado" value="0">
+          <div class="nota" id="notaPagado"></div></div>
+        <div style="align-self:end"><div class="nota" id="notaVal"></div></div>
+      </div>
+      <div class="fila-botones">
+        <button class="btn" id="btnGuardar" onclick="guardar()">Guardar turno</button>
+      </div>
+      <div class="nota" id="msgForm" role="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Así se reparte este turno</h2>
+      <h3 id="resumenTurno"></h3>
+      <div class="grid g4">
+        <div class="dato diesel"><div class="t">Diésel</div><div class="v" id="cDiesel">$0.00</div><div class="s" id="sDiesel">$0.339 por milla, solo en tus turnos</div></div>
+        <div class="dato fondo"><div class="t">Fondo de desgaste del carro</div><div class="v" id="cFondo">$0.00</div><div class="s">$0.47 por milla (depreciación, llantas, aceite y filtros)</div></div>
+        <div class="dato cuota"><div class="t">Parte de cuota</div><div class="v" id="cCuota">$0.00</div><div class="s" id="sCuota"></div></div>
+        <div class="dato limpia"><div class="t">Ganancia limpia para vivir</div><div class="v" id="cLimpia">$0.00</div><div class="s" id="sLimpia"></div></div>
+      </div>
+      <div class="frase" id="frase"></div>
+    </div>
+
+    <div class="card">
+      <h2>Turnos registrados</h2>
+      <div class="scroll">
+      <table id="tablaJ">
+        <thead><tr><th>Fecha</th><th>Conductor</th><th>Millas de inicio</th><th>Millas de fin</th><th>Millas recorridas</th><th>Valor del día</th><th>Diésel</th><th>Fondo de desgaste</th><th>Parte de cuota</th><th>Ganancia limpia</th><th>Pagado por Rafael</th><th>Saldo pendiente</th><th>Acción</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <div class="nota">"Editar" permite corregir las millas, el valor o lo pagado de un turno ya registrado. "Eliminar" borra un registro equivocado, después de confirmar. "Marcar pagado" deja el saldo de ese turno de Rafael en $0.00 y lo saca de la página de Rafael.</div>
+    </div>
+
+    <div class="card editando oculto" id="cajaEditar">
+      <h2 id="eTit">Editar turno</h2>
+      <div class="grid g3">
+        <div><label for="eFecha">Fecha</label><input type="date" id="eFecha"></div>
+        <div><label for="eIni">Millas de inicio</label><input type="number" step="0.1" id="eIni"></div>
+        <div><label for="eFin">Millas de fin</label><input type="number" step="0.1" id="eFin"></div>
+        <div><label for="eVal" id="eLblVal">Valor del día ($)</label><input type="number" step="0.01" min="0" id="eVal"></div>
+        <div id="eCajaPagado"><label for="ePagado">Pagado por Rafael ($)</label><input type="number" step="0.01" min="0" id="ePagado"></div>
+        <div id="eCajaCuota"><label for="eCuota">Parte de cuota diaria de ese turno</label>
+          <select id="eCuota">
+            <option value="54.24">$54.24 (Rafael: 500 millas por semana)</option>
+            <option value="59.76">$59.76 (Rafael: 400 millas por semana)</option>
+          </select></div>
+      </div>
+      <div class="nota" id="eNota"></div>
+      <div class="fila-botones">
+        <button class="btn" onclick="guardarEdicion()">Guardar cambios</button>
+        <button class="btn sec" onclick="cancelarEdicion()">Cancelar</button>
+      </div>
+      <div class="nota" id="eMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Acumulado desde el 19/12/2026</h2>
+      <div class="grid g4">
+        <div class="dato fondo"><div class="t">Acumulado del carro (fondo de desgaste)</div><div class="v" id="aFondo">$0.00</div><div class="s" id="aFondoDet"></div></div>
+        <div class="dato rafael-card"><div class="t">Cuánto va produciendo Rafael</div><div class="v" id="rProd">$0.00</div><div class="s" id="rProdDet"></div>
+          <div class="mini">
+            <div><div class="mt">Ya te pagó</div><div class="mv ok" id="rYaPago">$0.00</div></div>
+            <div><div class="mt">Tiene pendiente</div><div class="mv pend" id="rPend">$0.00</div></div>
+            <div><div class="mt">Aportó a la cuota</div><div class="mv" id="rAporte">$0.00</div></div>
+            <div><div class="mt">Millas de Rafael</div><div class="mv" id="rMillasJ">0</div></div>
+          </div>
+        </div>
+        <div class="dato cuota"><div class="t">Cuota del carro cubierta</div><div class="v" id="aCuota">$0.00</div><div class="s" id="aCuotaDet"></div><div class="barra"><div id="aBarra" style="width:0%"></div></div></div>
+        <div class="dato limpia"><div class="t">Ganancia limpia acumulada</div><div class="v" id="aLimpia">$0.00</div><div class="s">Lo que te queda para vivir</div></div>
+      </div>
+      <div class="nota">El fondo de desgaste se guarda aparte y nunca se mezcla con la cuota de $1,800.</div>
+    </div>
+
+    <div class="card">
+      <h2>Mi meta del día</h2>
+      <div class="grid g3">
+        <div class="dato"><div class="t">Mi meta diaria para vivir</div><div class="v" id="mMeta">$0.00</div><div class="s">Se cambia en "Ajustes de Jeison"</div></div>
+        <div class="dato limpia"><div class="t" id="mLimpiaTit">Mi ganancia limpia del día</div><div class="v" id="mLimpia">$0.00</div><div class="s" id="mLimpiaDet"></div></div>
+        <div class="dato" id="mEstadoCaja"><div class="t">Comparación con mi meta</div><div class="v" id="mEstado">—</div><div class="s" id="mEstadoDet"></div></div>
+      </div>
+      <div class="frase" id="mFrase"></div>
+    </div>
+  </section>
+
+
+</div>
+
+<script>
+const DIESEL_MILLA = 6.10/18.0, DESGASTE_MILLA = 0.47, CUOTA_MES = 1800;
+const INICIO = "2026-12-19";
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const dinero = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const millas = n => n.toLocaleString("en-US",{maximumFractionDigits:1});
+const fechaTxt = f => { if(!f) return ""; const [a,m,d]=f.split("-"); return d+"/"+m+"/"+a; };
+
+let turnos = [];
+let conductorAnterior = "Jeison";
+let valorJeisonGuardado = 400;
+let valorRafaelAjustado = false;
+
+const precio = () => { const p = +pPrecio.value; return isNaN(p) || p < 0 ? 0 : p; };
+const meta = () => { const m = +pMeta.value; return isNaN(m) || m < 0 ? 0 : m; };
+
+// Cobro de un turno: en los de Rafael automáticos se recalcula con el precio actual
+function cobro(t){
+  if (t.conductor === "Rafael" && !t.manual) return r2(r2(t.fin - t.ini) * precio());
+  return t.valor;
+}
+function saldo(t){
+  if (t.conductor !== "Rafael") return 0;
+  return Math.max(0, r2(cobro(t) - (t.pagado || 0)));
+}
+
+function calc(t){
+  const mi = r2(t.fin - t.ini);
+  const valor = cobro(t);
+  const diesel = t.conductor === "Jeison" ? r2(mi * DIESEL_MILLA) : 0;
+  const fondo = r2(mi * DESGASTE_MILLA);
+  const parte = t.conductor === "Jeison" ? t.cuota : r2(valor - fondo);
+  const limpia = t.conductor === "Jeison" ? r2(valor - diesel - fondo - t.cuota) : 0;
+  return {mi, diesel, fondo, parte, limpia, valor};
+}
+
+function millasForm(){ return r2((+fFin.value) - (+fIni.value)); }
+
+function autoValorRafael(){
+  const mi = millasForm();
+  if (!isNaN(mi) && mi >= 0) fVal.value = r2(mi * precio()).toFixed(2);
+}
+
+function cambioConductor(){
+  const c = fCond.value;
+  if (c !== conductorAnterior){
+    if (c === "Rafael"){
+      if (conductorAnterior === "Jeison") valorJeisonGuardado = +fVal.value;
+      valorRafaelAjustado = false;
+      autoValorRafael();
+      fPagado.value = "0";
+    } else {
+      fVal.value = valorJeisonGuardado;
+    }
+    conductorAnterior = c;
+  }
+  cajaPagado.classList.toggle("oculto", c !== "Rafael");
+}
+
+function leerForm(){
+  const t = {fecha: fFecha.value, conductor: fCond.value, ini: +fIni.value, fin: +fFin.value, valor: +fVal.value, cuota: +fCuota.value};
+  if (t.conductor === "Rafael"){
+    t.manual = valorRafaelAjustado && r2(t.valor) !== r2(r2(t.fin - t.ini) * precio());
+    const p = +fPagado.value;
+    t.pagado = isNaN(p) || p < 0 ? 0 : r2(p);
+
+  }
+  return t;
+}
+
+function previo(){
+  const t = leerForm();
+  lblVal.textContent = t.conductor === "Jeison" ? "Valor ganado ese día en Lyft ($)" : "Valor cobrado a Rafael ese día ($)";
+  if (isNaN(t.ini) || isNaN(t.fin) || t.fin < t.ini){ msgForm.textContent = "Revisa las millas: las millas de fin deben ser mayores o iguales a las de inicio."; return; }
+  msgForm.textContent = "";
+  const c = calc(t);
+  notaVal.textContent = t.conductor === "Rafael"
+    ? (t.manual ? "Valor ajustado a mano. El cálculo automático sería " + dinero(r2(c.mi * precio())) + "." : "Calculado solo: " + millas(c.mi) + " millas × " + dinero(precio()) + " = " + dinero(r2(c.mi * precio())) + ". Puedes ajustarlo si quieres.")
+    : "";
+  if (t.conductor === "Rafael")
+    notaPagado.textContent = "Saldo pendiente de este turno: " + dinero(Math.max(0, r2(c.valor - (t.pagado || 0)))) + ". Déjalo en 0 si todavía no te ha pagado.";
+  resumenTurno.textContent = t.conductor + " · " + millas(t.ini) + " a " + millas(t.fin) + " millas = " + millas(c.mi) + " millas · valor del día " + dinero(c.valor);
+  cDiesel.textContent = dinero(c.diesel);
+  sDiesel.textContent = t.conductor === "Jeison" ? "$0.339 por milla, solo en tus turnos" : "Rafael pone su propio diésel";
+  cFondo.textContent = dinero(c.fondo);
+  cCuota.textContent = dinero(c.parte);
+  sCuota.textContent = t.conductor === "Jeison" ? "Tu parte diaria de la cuota: " + dinero(t.cuota) : "Lo que Rafael aporta a la cuota después de su desgaste";
+  cLimpia.textContent = dinero(c.limpia);
+  sLimpia.textContent = t.conductor === "Jeison" ? "Lo que te queda para vivir" : "No aplica en los turnos de Rafael";
+  if (t.conductor === "Jeison")
+    frase.textContent = "De " + dinero(t.valor) + " ganados en " + millas(c.mi) + " millas, se apartan " + dinero(c.diesel) + " para diésel, " + dinero(c.fondo) + " para el fondo de desgaste y " + dinero(c.parte) + " para la cuota; te quedan " + dinero(c.limpia) + " limpios.";
+  else
+    frase.textContent = "Rafael recorrió " + millas(c.mi) + " millas y el cobro del turno es " + dinero(c.valor) + ". De ese cobro, " + dinero(c.fondo) + " van al fondo de desgaste y " + dinero(c.parte) + " abonan a la cuota.";
+}
+
+function pintarTablas(){
+  const tb = document.querySelector("#tablaJ tbody"); tb.innerHTML = "";
+  let aF=0, aC=0, aL=0, millasMes=0, aporteR=0, prodR=0, pagadoR=0, pendR=0, miR=0, nR=0;
+  turnos.forEach((t, i)=>{
+    const c = calc(t);
+    aF += c.fondo; aC += c.parte; aL += c.limpia; millasMes += c.mi;
+    let pagadoCel = "—", saldoCel = "—", accionCel = "—";
+    if (t.conductor === "Rafael"){
+      const s = saldo(t);
+      aporteR += c.parte; prodR += c.valor; pagadoR += (t.pagado || 0); pendR += s; miR += c.mi; nR++;
+      pagadoCel = dinero(t.pagado || 0);
+      saldoCel = s > 0 ? '<span class="estado-pend">' + dinero(s) + '</span>' : '<span class="estado-ok">Sin saldo</span>';
+      accionCel = s > 0 ? '<button type="button" class="btn-mini" onclick="marcarPagado(' + i + ')">Marcar pagado</button>' : "";
+    }
+    accionCel = '<span class="acciones">' + accionCel + '<button type="button" class="btn-edit" onclick="editarTurno(' + i + ')">Editar</button><button type="button" class="btn-del" onclick="eliminarTurno(' + i + ')">Eliminar</button></span>';
+    tb.insertAdjacentHTML("beforeend", "<tr"+(t.id===editIdx?' class="fila-edit"':'')+"><td>"+fechaTxt(t.fecha)+"</td><td>"+t.conductor+"</td><td>"+millas(t.ini)+"</td><td>"+millas(t.fin)+"</td><td>"+millas(c.mi)+"</td><td>"+dinero(c.valor)+(t.conductor==="Rafael" && t.manual ? " <small>(ajustado a mano)</small>" : "")+"</td><td>"+dinero(c.diesel)+"</td><td>"+dinero(c.fondo)+"</td><td>"+dinero(c.parte)+"</td><td>"+(t.conductor==="Jeison"?dinero(c.limpia):"—")+"</td><td>"+pagadoCel+"</td><td>"+saldoCel+"</td><td>"+accionCel+"</td></tr>");
+  });
+  aFondo.textContent = dinero(aF);
+  aFondoDet.textContent = "Por " + millas(millasMes) + " millas de todos los turnos desde el " + fechaTxt(INICIO);
+  rProd.textContent = dinero(r2(prodR));
+  rProdDet.textContent = "Suma de todos sus turnos, " + (nR === 1 ? "1 turno" : nR + " turnos");
+  rYaPago.textContent = dinero(r2(pagadoR));
+  rPend.textContent = dinero(r2(pendR));
+  rAporte.textContent = dinero(r2(aporteR));
+  rMillasJ.textContent = millas(miR) + " mi";
+  aCuota.textContent = dinero(r2(aC)) + " de " + dinero(CUOTA_MES);
+  aCuotaDet.textContent = "Faltan " + dinero(Math.max(0, CUOTA_MES - aC)) + " · Rafael aportó " + dinero(r2(aporteR));
+  aBarra.style.width = Math.min(100, aC/CUOTA_MES*100).toFixed(1) + "%";
+  aLimpia.textContent = dinero(r2(aL));
+
+  pintarMeta();
+}
+
+let marcando = false;
+async function marcarPagado(i){
+  const t = turnos[i];
+  if (!t || t.conductor !== "Rafael") return;
+  if (saldo(t) <= 0 || marcando) return; // ya está saldado o hay un clic en curso
+  marcando = true;
+  try {
+    const d = await api("PATCH", "/admin/turnos/" + t.id, {marcar_pagado: true});
+    aplicarEstado(d);
+    mostrarMsg(msgForm, "Turno de Rafael marcado como pagado.", false);
+  } catch (e) { mostrarMsg(msgForm, e.mensaje, true); }
+  finally { marcando = false; }
+}
+
+// ---------- Conexión con Supabase (Edge Function control-carro) ----------
+const API = "https://jidxngprzbheoaafbcwz.supabase.co/functions/v1/control-carro";
+const CLAVE_LS = "control_carro_clave_jeison";
+let clave = "";
+try { clave = localStorage.getItem(CLAVE_LS) || ""; } catch (e) { clave = ""; }
+
+function estadoSync(texto, tipo){
+  const el = document.getElementById("estadoSync");
+  el.textContent = texto;
+  el.className = "estado-sync" + (tipo ? " " + tipo : "");
+}
+
+async function api(metodo, ruta, cuerpo){
+  estadoSync(metodo === "GET" ? "Actualizando…" : "Guardando…", "guardando");
+  let res;
+  try {
+    res = await fetch(API + ruta, {
+      method: metodo,
+      headers: Object.assign({"x-clave-acceso": clave}, cuerpo !== undefined ? {"content-type": "application/json"} : {}),
+      body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined
+    });
+  } catch (e) {
+    estadoSync("Sin conexión con Supabase", "error");
+    throw {estado: 0, mensaje: "No hay conexión con Supabase. Revisa tu internet e intenta de nuevo."};
+  }
+  let datos = {};
+  try { datos = await res.json(); } catch (e) {}
+  if (res.status === 401 || res.status === 403){
+    estadoSync("Clave incorrecta", "error");
+    mostrarAcceso(res.status === 403 ? "Esta clave no es la del panel de Jeison." : "La clave no es correcta. Escríbela de nuevo.");
+    throw {estado: res.status, mensaje: datos.error || "Clave incorrecta."};
+  }
+  if (!res.ok){
+    estadoSync("No se guardó el cambio", "error");
+    throw {estado: res.status, mensaje: datos.error || "No se pudo completar la operación."};
+  }
+  estadoSync("Sincronizado con Supabase", "ok");
+  return datos;
+}
+
+function aplicarEstado(d){
+  if (!d) return;
+  if (d.config){
+    // No pisar lo que Jeison esté escribiendo y todavía no haya guardado
+    const c = d.config;
+    if (!configGuardada || !ajustesCambiados()){
+      pPrecio.value = Number(c.tarifa_milla_rafael).toFixed(2);
+      pMeta.value = Number(c.meta_diaria_jeison);
+      const cq = Number(c.cuota_diaria_jeison).toFixed(2);
+      if ([...fCuota.options].some(o => o.value === cq)) fCuota.value = cq;
+    }
+    if (!configGuardada || !entregaCambiada()){
+      enFecha.value = c.entrega_rafael_fecha;
+      enMillas.value = c.entrega_rafael_millas;
+    }
+    configGuardada = c;
+    marcarPendientes();
+  }
+  if (Array.isArray(d.turnos)){
+    turnos = d.turnos.map(t => ({
+      id: t.id, fecha: t.fecha, conductor: t.conductor, ini: Number(t.millas_inicio), fin: Number(t.millas_fin),
+      valor: Number(t.valor_dia), manual: !!t.valor_manual, pagado: Number(t.monto_pagado || 0), cuota: Number(t.cuota_diaria)
+    }));
+  }
+  if (editIdx >= 0 && !turnos.some(t => t.id === editIdx)){ editIdx = -1; cajaEditar.classList.add("oculto"); }
+  marcarRapidos(); previo(); pintarTablas();
+}
+
+function mostrarAcceso(msg){
+  document.getElementById("acceso").classList.remove("oculto");
+  vistaJeison.classList.add("oculto");
+  const m = document.getElementById("accesoMsg");
+  m.textContent = msg || "";
+  m.classList.toggle("oculto", !msg);
+  setTimeout(() => claveAcceso.focus(), 50);
+}
+async function cargarEstado(){
+  try {
+    const d = await api("GET", "/admin/estado");
+    aplicarEstado(d);
+    document.getElementById("acceso").classList.add("oculto");
+    vistaJeison.classList.remove("oculto");
+  } catch (e) {
+    if (e.estado !== 401 && e.estado !== 403) mostrarAcceso(e.mensaje);
+  }
+}
+async function entrar(){
+  const v = claveAcceso.value.trim();
+  if (!v){ mostrarAcceso("Escribe tu clave de acceso."); return; }
+  clave = v;
+  btnEntrar.disabled = true;
+  try {
+    const d = await api("GET", "/admin/estado");
+    try { localStorage.setItem(CLAVE_LS, clave); } catch (e) {}
+    claveAcceso.value = "";
+    aplicarEstado(d);
+    document.getElementById("acceso").classList.add("oculto");
+    vistaJeison.classList.remove("oculto");
+  } catch (e) {
+    if (e.estado !== 401 && e.estado !== 403) mostrarAcceso(e.mensaje);
+  } finally { btnEntrar.disabled = false; }
+}
+function cerrarSesion(){
+  try { localStorage.removeItem(CLAVE_LS); } catch (e) {}
+  clave = "";
+  turnos = [];
+  mostrarAcceso("");
+  estadoSync("Sesión cerrada", "");
+}
+claveAcceso.addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
+
+// Editar un turno ya registrado
+let editIdx = -1;
+function editarTurno(i){
+  const t = turnos[i];
+  if (!t) return;
+  editIdx = t.id;
+  eTit.textContent = "Editar turno del " + fechaTxt(t.fecha) + " (" + t.conductor + ")";
+  eFecha.value = t.fecha; eIni.value = t.ini; eFin.value = t.fin;
+  eVal.value = calc(t).valor.toFixed(2);
+  const esR = t.conductor === "Rafael";
+  eLblVal.textContent = esR ? "Valor cobrado a Rafael ($)" : "Valor ganado ese día en Lyft ($)";
+  eCajaPagado.classList.toggle("oculto", !esR);
+  eCajaCuota.classList.toggle("oculto", esR);
+  if (esR) ePagado.value = (t.pagado || 0).toFixed(2);
+  else eCuota.value = Number(t.cuota).toFixed(2);
+  eNota.textContent = esR ? "Si cambias las millas y dejas el valor igual al cálculo automático, el cobro sigue la tarifa por milla actual." : "";
+  eMsg.textContent = "";
+  cajaEditar.classList.remove("oculto");
+  pintarTablas();
+  cajaEditar.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function cancelarEdicion(){
+  editIdx = -1;
+  cajaEditar.classList.add("oculto");
+  pintarTablas();
+}
+async function guardarEdicion(){
+  const t = turnos.find(x => x.id === editIdx);
+  if (!t) return;
+  const ini = +eIni.value, fin = +eFin.value, val = +eVal.value;
+  if (!eFecha.value || isNaN(ini) || isNaN(fin) || ini < 0 || fin < ini || isNaN(val) || val < 0){ mostrarMsg(eMsg, "Revisa los datos: las millas de fin deben ser mayores o iguales a las de inicio.", true); return; }
+  const conflictoE = buscarConflicto({fecha: eFecha.value, conductor: t.conductor, ini: ini, fin: fin}, turnos.indexOf(t));
+  if (conflictoE){ mostrarMsg(eMsg, conflictoE.replace("Este turno ya está registrado.", "Ya existe otro turno igual registrado."), true); return; }
+  const antes = calc(t).valor;
+  t.fecha = eFecha.value; t.ini = ini; t.fin = fin;
+  if (t.conductor === "Rafael"){
+    const auto = r2(r2(fin - ini) * precio());
+    if (t.manual){
+      if (r2(val) !== r2(antes)) t.manual = r2(val) !== auto;
+      t.valor = r2(val);
+    } else if (r2(val) !== r2(antes)) {
+      t.manual = r2(val) !== auto;
+      t.valor = r2(val);
+    } else {
+      t.valor = auto;
+    }
+    const p = +ePagado.value;
+    const nuevoPagado = isNaN(p) || p < 0 ? 0 : r2(p);
+    t.pagado = nuevoPagado;
+  } else {
+    t.valor = r2(val);
+    t.cuota = +eCuota.value;
+  }
+  const cambios = {fecha: t.fecha, millas_inicio: t.ini, millas_fin: t.fin, valor_dia: t.valor};
+  if (t.conductor === "Rafael"){ cambios.valor_manual = !!t.manual; cambios.monto_pagado = t.pagado; }
+  else cambios.cuota_diaria = t.cuota;
+  try {
+    const d = await api("PATCH", "/admin/turnos/" + t.id, cambios);
+    editIdx = -1;
+    cajaEditar.classList.add("oculto");
+    aplicarEstado(d);
+    mostrarMsg(msgForm, "Cambios guardados en Supabase.", false);
+  } catch (e) {
+    mostrarMsg(eMsg, e.mensaje, true);
+    try { aplicarEstado(await api("GET", "/admin/estado")); } catch (e2) {}
+  }
+}
+
+function pintarMeta(){
+  const f = fFecha.value;
+  const m = meta();
+  const delDia = turnos.filter(t=>t.conductor==="Jeison" && t.fecha===f);
+  let limpia = 0;
+  delDia.forEach(t=>{ limpia += calc(t).limpia; });
+  mMeta.textContent = dinero(m);
+  mLimpiaTit.textContent = "Mi ganancia limpia del " + (fechaTxt(f) || "día");
+  mLimpia.textContent = dinero(r2(limpia));
+  mLimpiaDet.textContent = delDia.length === 1 ? "De 1 turno tuyo registrado ese día" : "De " + delDia.length + " turnos tuyos registrados ese día";
+  const dif = r2(limpia - m);
+  if (delDia.length === 0){
+    mEstado.textContent = "Sin turnos tuyos";
+    mEstado.style.color = "";
+    mEstadoDet.textContent = "Ese día no hay turnos tuyos registrados.";
+    mFrase.textContent = "Cuando registres un turno tuyo de ese día, aquí verás si tu ganancia limpia alcanza tu meta de " + dinero(m) + ".";
+  } else if (dif >= 0){
+    mEstado.textContent = "Meta cumplida";
+    mEstado.style.color = "var(--green)";
+    mEstadoDet.textContent = "Te sobran " + dinero(dif) + " sobre tu meta.";
+    mFrase.textContent = "El " + fechaTxt(f) + " tu ganancia limpia fue " + dinero(r2(limpia)) + ", así que cumpliste tu meta de " + dinero(m) + " y te sobraron " + dinero(dif) + ".";
+  } else {
+    mEstado.textContent = "Faltan " + dinero(-dif);
+    mEstado.style.color = "var(--amber)";
+    mEstadoDet.textContent = "Para llegar a tu meta de " + dinero(m) + ".";
+    mFrase.textContent = "El " + fechaTxt(f) + " tu ganancia limpia fue " + dinero(r2(limpia)) + ", así que te faltaron " + dinero(-dif) + " para tu meta de " + dinero(m) + ".";
+  }
+}
+
+function describir(o){
+  return fechaTxt(o.fecha) + ", " + o.conductor + ", de " + millas(o.ini) + " a " + millas(o.fin) + " mi";
+}
+// Devuelve un aviso si el turno repite o se cruza con otro ya registrado (ignora el turno en la posición excluir)
+function buscarConflicto(t, excluir){
+  const igual = (a,b) => Math.abs(a - b) < 0.001;
+  for (let k = 0; k < turnos.length; k++){
+    if (k === excluir) continue;
+    const o = turnos[k];
+    if (o.fecha === t.fecha && o.conductor === t.conductor && igual(+o.ini, t.ini) && igual(+o.fin, t.fin))
+      return "Este turno ya está registrado. Si querías cambiar algo, usa el botón Editar en la tabla.";
+  }
+  if (t.fin > t.ini){
+    for (let k = 0; k < turnos.length; k++){
+      if (k === excluir) continue;
+      const o = turnos[k];
+      if (+o.fin > +o.ini && t.ini < +o.fin && t.fin > +o.ini)
+        return "Estas millas se cruzan con otro turno ya registrado (" + describir(o) + "). Revisa las millas de inicio y fin.";
+    }
+  }
+  return "";
+}
+function mostrarMsg(el, texto, error){
+  el.textContent = texto;
+  el.classList.toggle("msg-error", !!error);
+  el.classList.toggle("msg-ok", !error && !!texto);
+}
+
+let guardandoAhora = false;
+async function guardar(){
+  if (guardandoAhora) return; // doble clic
+  const t = leerForm();
+  if (!t.fecha || isNaN(t.ini) || isNaN(t.fin) || t.ini < 0 || t.fin < t.ini || isNaN(t.valor) || t.valor < 0){ mostrarMsg(msgForm, "Revisa los datos antes de guardar.", true); return; }
+  const conflicto = buscarConflicto(t, -1);
+  if (conflicto){ mostrarMsg(msgForm, conflicto, true); return; }
+  guardandoAhora = true;
+  btnGuardar.disabled = true;
+  try {
+    const cuerpo = {fecha: t.fecha, conductor: t.conductor, millas_inicio: t.ini, millas_fin: t.fin, valor_dia: t.valor, cuota_diaria: t.cuota};
+    if (t.conductor === "Rafael"){ cuerpo.valor_manual = !!t.manual; cuerpo.monto_pagado = t.pagado || 0; }
+    const d = await api("POST", "/admin/turnos", cuerpo);
+    aplicarEstado(d);
+    mostrarMsg(msgForm, "Turno guardado en Supabase.", false);
+  } catch (e) {
+    mostrarMsg(msgForm, e.mensaje, true);
+  } finally {
+    setTimeout(() => { guardandoAhora = false; btnGuardar.disabled = false; }, 600);
+  }
+}
+
+async function eliminarTurno(i){
+  const t = turnos[i];
+  if (!t) return;
+  if (!confirm("¿Seguro que quieres eliminar este turno?\n" + describir(t))) return;
+  try {
+    const d = await api("DELETE", "/admin/turnos/" + t.id);
+    if (editIdx === t.id){ editIdx = -1; cajaEditar.classList.add("oculto"); }
+    aplicarEstado(d);
+    mostrarMsg(msgForm, "Turno eliminado: " + describir(t) + ".", false);
+  } catch (e) { mostrarMsg(msgForm, e.mensaje, true); }
+}
+fCond.addEventListener("change", () => { cambioConductor(); previo(); });
+fVal.addEventListener("input", () => { if (fCond.value === "Rafael") valorRafaelAjustado = true; else valorJeisonGuardado = +fVal.value; previo(); });
+fPagado.addEventListener("input", previo);
+["fIni","fFin"].forEach(id => document.getElementById(id).addEventListener("input", () => { if (fCond.value === "Rafael" && !valorRafaelAjustado) autoValorRafael(); previo(); }));
+// Nada se guarda al escribir: solo con los botones "Guardar ajustes" y "Guardar entrega".
+let configGuardada = null;
+function ajustesCambiados(){
+  if (!configGuardada) return false;
+  return r2(precio()) !== r2(Number(configGuardada.tarifa_milla_rafael))
+    || r2(meta()) !== r2(Number(configGuardada.meta_diaria_jeison))
+    || r2(+fCuota.value) !== r2(Number(configGuardada.cuota_diaria_jeison));
+}
+function entregaCambiada(){
+  if (!configGuardada) return false;
+  return enFecha.value !== configGuardada.entrega_rafael_fecha
+    || enMillas.value === "" || r2(+enMillas.value) !== r2(Number(configGuardada.entrega_rafael_millas));
+}
+function marcarPendientes(){
+  const ma = document.getElementById("msgAjustes");
+  if (ajustesCambiados() && !ma.dataset.aviso) { ma.textContent = "Tienes cambios sin guardar. Presiona \"Guardar ajustes\"."; ma.className = "nota"; }
+  if (!ajustesCambiados() && ma.textContent.startsWith("Tienes cambios")) ma.textContent = "";
+  const me = document.getElementById("enNota");
+  if (entregaCambiada() && !me.dataset.aviso) { me.textContent = "Tienes cambios sin guardar. Presiona \"Guardar entrega\"."; me.className = "nota"; }
+  if (!entregaCambiada() && me.textContent.startsWith("Tienes cambios")) me.textContent = "";
+}
+let guardandoAjustes = false;
+async function guardarAjustes(){
+  if (guardandoAjustes) return;
+  const ma = document.getElementById("msgAjustes");
+  const pr = +pPrecio.value, mt = +pMeta.value, cu = +fCuota.value;
+  if (pPrecio.value === "" || isNaN(pr) || pr < 0 || pMeta.value === "" || isNaN(mt) || mt < 0 || isNaN(cu) || cu < 0){
+    mostrarMsg(ma, "Revisa los ajustes: los valores deben ser números mayores o iguales a cero.", true); return;
+  }
+  guardandoAjustes = true; btnGuardarAjustes.disabled = true;
+  estadoSync("Guardando ajustes…", "");
+  try {
+    const d = await api("PATCH", "/admin/config", {tarifa_milla_rafael: r2(pr), meta_diaria_jeison: r2(mt), cuota_diaria_jeison: r2(cu)});
+    configGuardada = null;
+    aplicarEstado(d);
+    ma.dataset.aviso = "1";
+    mostrarMsg(ma, "Ajustes guardados: " + dinero(r2(Number(d.config.tarifa_milla_rafael))) + " por milla a Rafael, meta diaria " + dinero(r2(Number(d.config.meta_diaria_jeison))) + ", cuota diaria " + dinero(r2(Number(d.config.cuota_diaria_jeison))) + ".", false);
+    setTimeout(() => { delete ma.dataset.aviso; }, 6000);
+  } catch (e) { mostrarMsg(ma, e.mensaje, true); }
+  finally { guardandoAjustes = false; btnGuardarAjustes.disabled = false; }
+}
+let guardandoEntrega = false;
+async function guardarEntrega(){
+  if (guardandoEntrega) return;
+  const me = document.getElementById("enNota");
+  const mi = +enMillas.value;
+  if (!enFecha.value || enMillas.value === "" || isNaN(mi) || mi < 0){
+    mostrarMsg(me, "Revisa la entrega: escribe la fecha y las millas (cero o más).", true); return;
+  }
+  guardandoEntrega = true; btnGuardarEntrega.disabled = true;
+  estadoSync("Guardando entrega…", "");
+  try {
+    const d = await api("PATCH", "/admin/config", {entrega_rafael_fecha: enFecha.value, entrega_rafael_millas: Math.round(mi * 10) / 10});
+    configGuardada = null;
+    aplicarEstado(d);
+    me.dataset.aviso = "1";
+    mostrarMsg(me, "Entrega guardada: " + millas(Number(d.config.entrega_rafael_millas)) + " mi el " + fechaTxt(d.config.entrega_rafael_fecha), false);
+    setTimeout(() => { delete me.dataset.aviso; }, 6000);
+  } catch (e) { mostrarMsg(me, e.mensaje, true); }
+  finally { guardandoEntrega = false; btnGuardarEntrega.disabled = false; }
+}
+function alCambiarPrecio(){
+  if (fCond.value === "Rafael" && !valorRafaelAjustado) autoValorRafael();
+  marcarRapidos(); previo(); pintarTablas();
+}
+function marcarRapidos(){
+  const p = r2(precio());
+  document.querySelectorAll(".rapido").forEach(b => b.classList.toggle("activo", pPrecio.value !== "" && r2(+b.dataset.precio) === p));
+}
+function ponerPrecio(v){
+  pPrecio.value = v.toFixed(2);
+  alCambiarPrecio();
+  marcarPendientes();
+}
+pPrecio.addEventListener("input", () => { alCambiarPrecio(); marcarPendientes(); });
+marcarRapidos();
+pMeta.addEventListener("input", () => { pintarMeta(); marcarPendientes(); });
+fCuota.addEventListener("change", marcarPendientes);
+enFecha.addEventListener("input", marcarPendientes);
+enMillas.addEventListener("input", marcarPendientes);
+["fFecha","fCuota"].forEach(id=>document.getElementById(id).addEventListener("input", previo));
+fFecha.addEventListener("input", pintarMeta);
+previo(); pintarTablas();
+if (clave) cargarEstado(); else mostrarAcceso("");
+</script>
+</body>
+</html>
+
